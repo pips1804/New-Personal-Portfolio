@@ -11,6 +11,10 @@
   --glass-bg: rgba(255, 255, 255, 0.12);
   --glass-border: rgba(255, 255, 255, 0.25);
   --glass-shadow: rgba(0, 0, 0, 0.08);
+  /* Navbar — frosted glass over page content */
+  --glass-nav-bg: rgba(255, 255, 255, 0.52);
+  --glass-nav-bg-scrolled: rgba(255, 255, 255, 0.65);
+  --glass-nav-blur: 10px;
   --text-primary: #0a0a0a;
   --text-secondary: #4a4a4a;
   --text-muted: #9a9a9a;
@@ -37,6 +41,9 @@
   --glass-bg: rgba(255, 255, 255, 0.035);
   --glass-border: rgba(255, 255, 255, 0.06);
   --glass-shadow: rgba(0, 0, 0, 0.2);
+  --glass-nav-bg: rgba(12, 12, 12, 0.58);
+  --glass-nav-bg-scrolled: rgba(8, 8, 8, 0.7);
+  --glass-nav-blur: 12px;
   --text-primary: #f0f0f0;
   --text-secondary: #a0a0a0;
   --text-muted: #555555;

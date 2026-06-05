@@ -70,15 +70,10 @@ export const Navbar = () => {
       >
         <nav
           className={cn(
-            'glass-card flex items-center justify-between gap-4',
-            scrolled ? 'h-14 px-4' : 'h-16 px-6',
-            'transition-all duration-300'
+            'glass-navbar flex items-center justify-between gap-4',
+            scrolled && 'glass-navbar--scrolled',
+            scrolled ? 'h-14 px-4' : 'h-16 px-6'
           )}
-          style={{
-            backgroundColor: scrolled
-              ? 'var(--glass-bg)'
-              : 'var(--bg-secondary)',
-          }}
         >
           <Link to="/" className="flex items-center gap-2">
             <span className="font-display text-xl tracking-tight">JP</span>
@@ -168,7 +163,7 @@ export const Navbar = () => {
             transition={{ duration: 0.25, ease: 'easeOut' }}
             className="fixed top-[5.5rem] inset-x-4 z-40 lg:hidden"
           >
-            <ul className="glass-card p-4 flex flex-col">
+            <ul className="glass-navbar glass-navbar--scrolled p-4 flex flex-col">
               {NAV_ITEMS.map((item) => (
                 <li key={item.label}>
                   <a

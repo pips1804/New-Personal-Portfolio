@@ -1,0 +1,40 @@
+import express, { type Application, type Request, type Response } from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import morgan from 'morgan';
+import { env } from './config/env';
+import { isSupabaseConfigured } from './config/supabase';
+import routes from './routes';
+import { errorHandler, notFound } from './middleware/error.middleware';
+
+const app: Application = express();
+
+app.use(helmet());
+app.use(
+  cors({
+    origin: env.FRONTEND_URL,
+    credentials: true,
+  })
+);
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true }));
+app.use(morgan(env.NODE_ENV === 'production' ? 'combined' : 'dev'));
+
+app.get('/health', (_req: Request, res: Response) => {
+  res.json({
+    success: true,
+    data: {
+      status: 'ok',
+      env: env.NODE_ENV,
+      supabase: isSupabaseConfigured(),
+      timestamp: new Date().toISOString(),
+    },
+  });
+});
+
+app.use('/api', routes);
+
+app.use(notFound);
+app.use(errorHandler);
+
+export default app;

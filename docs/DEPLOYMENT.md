@@ -35,12 +35,17 @@ Render (Express API) → Vercel (React frontend).
 ## 2. Backend → Render
 
 1. Push the repo to GitHub.
-2. In Render, choose **New → Web Service** and connect the repo. Render will
-   pick up [`backend/render.yaml`](../backend/render.yaml).
+2. In Render, choose **New → Web Service** and connect the repo.
+   Use the root [`render.yaml`](../render.yaml) blueprint, or configure manually:
+   - **Root Directory:** `backend` (not `src`)
+   - **Build Command:** `npm install --include=dev && npm run build`
+   - **Start Command:** `npm start`
 3. Configure environment variables (Render prompts you for the `sync: false` ones):
    - `SUPABASE_URL`
    - `SUPABASE_SERVICE_ROLE_KEY`
-   - `FRONTEND_URL` (e.g. `https://your-name.vercel.app`)
+   - `FRONTEND_URL` — your exact Vercel URL(s), comma-separated if needed:
+     `https://your-name.vercel.app,https://your-name-git-main-user.vercel.app`
+     (must match the browser address bar **exactly**, including `https` and no trailing `/`)
    - `EMAIL_FROM` and `RESEND_API_KEY` (optional — if omitted, contact form logs to console)
 4. Deploy. Verify at `https://<your-render-host>/health`.
 
@@ -68,7 +73,29 @@ the new origin through.
 
 ---
 
-## 5. Production Checklist
+## 5. Troubleshooting: Vercel shows old / partial content
+
+The public site loads data from **Render** (`VITE_API_BASE_URL`), not directly from Supabase.
+If the API call fails, hooks fall back to **mock data** in `frontend/src/utils/mockData.ts`.
+
+1. **Browser DevTools → Network** on your Vercel site. Requests to
+   `https://<render-host>/api/projects` (and `/tech`, `/gallery`, etc.) should be **200**.
+   - **CORS error** → set `FRONTEND_URL` on Render to your exact Vercel URL and redeploy backend.
+   - **Failed / localhost** → `VITE_API_BASE_URL` was not set on Vercel; add it and **redeploy** frontend.
+2. **Test API directly** in the browser:
+   - `https://<render-host>/health` → should return `"status":"ok"` and `"supabase":true`
+   - `https://<render-host>/api/projects` → should return your JSON rows
+3. **Vercel env vars** (then trigger a new deployment — Vite bakes them at build time):
+   - `VITE_API_BASE_URL` = `https://<render-host>/api` (must end with `/api`)
+   - `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (for admin login only)
+4. **Homepage vs full pages**: Home shows only **featured** projects (max 6), **12** tech items,
+   and **4** gallery photos. Use `/projects`, `/tech-stack`, `/gallery` for everything.
+5. **Empty tables**: If the API returns `[]` for a section, the app may show mock data for that
+   section (`fallbackOnEmpty`). Seed with `docs/supabase-seed-jhon-content.sql` or add content in admin.
+
+---
+
+## 6. Production Checklist
 
 - [ ] Supabase RLS verified — public `anon` key cannot mutate tables
 - [ ] Admin user created and tagged with `role: admin` in `app_metadata`
@@ -81,7 +108,7 @@ the new origin through.
 
 ---
 
-## 6. CI
+## 7. CI
 
 The included [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) runs
 on every PR:

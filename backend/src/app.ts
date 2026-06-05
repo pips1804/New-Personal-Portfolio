@@ -12,7 +12,18 @@ const app: Application = express();
 app.use(helmet());
 app.use(
   cors({
-    origin: env.FRONTEND_URL,
+    origin(origin, callback) {
+      // Non-browser clients (health checks, curl) have no Origin header.
+      if (!origin) {
+        callback(null, true);
+        return;
+      }
+      if (env.FRONTEND_URL.includes(origin)) {
+        callback(null, true);
+        return;
+      }
+      callback(new Error(`CORS blocked origin: ${origin}`));
+    },
     credentials: true,
   })
 );

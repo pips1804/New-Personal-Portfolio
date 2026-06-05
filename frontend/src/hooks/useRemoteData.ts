@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { shouldUseMockFallback } from '@/utils/apiConfig';
 
 type CacheEntry<T> = {
   data: T;
@@ -56,6 +57,8 @@ export function useRemoteData<T>({
   const [error, setError] = useState<Error | null>(null);
   const [isFallback, setIsFallback] = useState<boolean>(skip || cached?.isFallback === true);
 
+  const useMock = shouldUseMockFallback();
+
   const run = useCallback(async () => {
     if (skip) {
       setData(fallback);
@@ -70,7 +73,7 @@ export function useRemoteData<T>({
     setError(null);
     try {
       const result = await fetcher();
-      if (fallbackOnEmpty && isEmpty(result)) {
+      if (fallbackOnEmpty && useMock && isEmpty(result)) {
         setData(fallback);
         setIsFallback(true);
         if (cacheKey) cache.set(cacheKey, { data: fallback, isFallback: true, at: Date.now() });
@@ -80,19 +83,30 @@ export function useRemoteData<T>({
         if (cacheKey) cache.set(cacheKey, { data: result, isFallback: false, at: Date.now() });
       }
     } catch (err) {
-      setError(err instanceof Error ? err : new Error(String(err)));
+      const error = err instanceof Error ? err : new Error(String(err));
+      setError(error);
+      if (import.meta.env.PROD) {
+        console.warn('[portfolio] API fetch failed:', cacheKey ?? 'unknown', error.message);
+      }
       if (!entry) {
-        setData(fallback);
-        setIsFallback(true);
-        if (cacheKey) cache.set(cacheKey, { data: fallback, isFallback: true, at: Date.now() });
+        if (useMock) {
+          setData(fallback);
+          setIsFallback(true);
+          if (cacheKey) cache.set(cacheKey, { data: fallback, isFallback: true, at: Date.now() });
+        } else if (Array.isArray(fallback)) {
+          setData([] as T);
+          setIsFallback(false);
+        } else {
+          setData(fallback);
+          setIsFallback(true);
+        }
       } else {
-        // Keep showing cached data; just mark that we're currently on a fallback path.
         setIsFallback(true);
       }
     } finally {
       setIsLoading(false);
     }
-  }, [fetcher, fallback, skip, fallbackOnEmpty, cacheKey, staleTimeMs]);
+  }, [fetcher, fallback, skip, fallbackOnEmpty, cacheKey, staleTimeMs, useMock]);
 
   useEffect(() => {
     void run();

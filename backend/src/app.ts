@@ -2,6 +2,7 @@ import express, { type Application, type Request, type Response } from 'express'
 import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
+import { isAllowedOrigin } from './config/cors';
 import { env } from './config/env';
 import { isSupabaseConfigured } from './config/supabase';
 import routes from './routes';
@@ -18,11 +19,12 @@ app.use(
         callback(null, true);
         return;
       }
-      if (env.FRONTEND_URL.includes(origin)) {
+      if (isAllowedOrigin(origin)) {
         callback(null, true);
         return;
       }
-      callback(new Error(`CORS blocked origin: ${origin}`));
+      console.warn(`CORS blocked origin: ${origin}`);
+      callback(null, false);
     },
     credentials: true,
   })

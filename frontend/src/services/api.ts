@@ -1,12 +1,18 @@
 import axios, { type AxiosInstance } from 'axios';
+import { API_BASE_URL, isApiMisconfigured } from '@/utils/apiConfig';
 import { getSupabase, isSupabaseConfigured } from '@/utils/supabaseClient';
 
-const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:5000/api';
+if (isApiMisconfigured()) {
+  console.error(
+    '[portfolio] VITE_API_BASE_URL is missing or points to localhost. ' +
+      'Set it in Vercel → Settings → Environment Variables, then redeploy.'
+  );
+}
 
-export const isApiConfigured = (): boolean => Boolean(BASE_URL);
+export const isApiConfigured = (): boolean => !isApiMisconfigured();
 
 export const api: AxiosInstance = axios.create({
-  baseURL: BASE_URL,
+  baseURL: API_BASE_URL,
   timeout: 15_000,
   headers: { 'Content-Type': 'application/json' },
 });

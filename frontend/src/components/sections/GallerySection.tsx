@@ -2,12 +2,19 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { FiArrowRight } from 'react-icons/fi';
 import { useGallery } from '@/hooks/useGallery';
-import { GalleryGrid, GALLERY_PREVIEW_COUNT } from '@/components/sections/GalleryGrid';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
+import {
+  GalleryGrid,
+  GALLERY_PREVIEW_COUNT,
+  GALLERY_PREVIEW_COUNT_MOBILE,
+} from '@/components/sections/GalleryGrid';
 
 export const GallerySection = () => {
   const { data: gallery } = useGallery();
-  const preview = gallery.slice(0, GALLERY_PREVIEW_COUNT);
-  const hasMore = gallery.length > GALLERY_PREVIEW_COUNT;
+  const isMobile = useMediaQuery('(max-width: 639px)');
+  const previewCount = isMobile ? GALLERY_PREVIEW_COUNT_MOBILE : GALLERY_PREVIEW_COUNT;
+  const preview = gallery.slice(0, previewCount);
+  const hasMore = gallery.length > previewCount;
 
   return (
     <section id="gallery" className="relative px-4 md:px-6 py-24">

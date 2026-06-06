@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { Seo } from '@/components/layout/Seo';
 import { PageWrapper } from '@/components/layout/PageWrapper';
+import { PageHeader } from '@/components/layout/PageHeader';
 import { TechCard } from '@/components/sections/TechCard';
 import { useTechStack } from '@/hooks/useTechStack';
 import type { TechCategory } from '@shared/types/tech';
@@ -22,19 +23,10 @@ const TechStack = () => {
         description="Technologies I use to ship production software."
       />
 
-      <header className="mb-16">
-        <motion.h1
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="font-display text-5xl md:text-6xl tracking-tight"
-        >
-          Tech Stack
-        </motion.h1>
-        <p className="mt-4 text-text-secondary max-w-2xl">
-          A curated set of tools I reach for, organized by where they live in the stack.
-        </p>
-      </header>
+      <PageHeader
+        title="Tech Stack"
+        description="A curated set of tools I reach for, organized by where they live in the stack."
+      />
 
       {CATEGORIES.map((cat, idx) => {
         const items = tech.filter((t) => t.category === cat.key);

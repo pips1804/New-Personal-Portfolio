@@ -1,13 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { shouldUseMockFallback } from '@/utils/apiConfig';
-
-type CacheEntry<T> = {
-  data: T;
-  isFallback: boolean;
-  at: number;
-};
-
-const cache = new Map<string, CacheEntry<unknown>>();
+import {
+  getCacheEntry,
+  REMOTE_DATA_STALE_MS,
+  setCacheEntry,
+} from '@/lib/remoteDataCache';
 
 interface RemoteDataResult<T> {
   data: T;
@@ -21,6 +18,8 @@ interface RemoteDataResult<T> {
 interface Options<T> {
   fetcher: () => Promise<T>;
   fallback: T;
+  /** Shown while loading in production instead of mock fallback. */
+  placeholder?: T;
   /** Cache key to keep data warm between page switches. */
   cacheKey?: string;
   /** How long cache is considered fresh. Defaults to 5 minutes. */
@@ -37,6 +36,19 @@ const isEmpty = (v: unknown): boolean => {
   return false;
 };
 
+const resolveInitial = <T>(
+  fallback: T,
+  placeholder: T | undefined,
+  cached: ReturnType<typeof getCacheEntry<T>>,
+  useMock: boolean
+): T => {
+  if (cached) return cached.data;
+  if (useMock) return fallback;
+  if (placeholder !== undefined) return placeholder;
+  if (Array.isArray(fallback)) return [] as T;
+  return fallback;
+};
+
 /**
  * Tiny SWR-lite: fetch once on mount, expose loading/error state, fall back to
  * provided mock data if the request fails. This keeps the site usable when the
@@ -45,19 +57,23 @@ const isEmpty = (v: unknown): boolean => {
 export function useRemoteData<T>({
   fetcher,
   fallback,
+  placeholder,
   cacheKey,
-  staleTimeMs = 5 * 60 * 1000,
+  staleTimeMs = REMOTE_DATA_STALE_MS,
   skip = false,
   fallbackOnEmpty = false,
 }: Options<T>): RemoteDataResult<T> {
-  const cached = (cacheKey ? (cache.get(cacheKey) as CacheEntry<T> | undefined) : undefined) ?? null;
-
-  const [data, setData] = useState<T>(cached?.data ?? fallback);
-  const [isLoading, setIsLoading] = useState<boolean>(!skip && !cached);
-  const [error, setError] = useState<Error | null>(null);
-  const [isFallback, setIsFallback] = useState<boolean>(skip || cached?.isFallback === true);
-
   const useMock = shouldUseMockFallback();
+  const cached = cacheKey ? getCacheEntry<T>(cacheKey) : undefined;
+
+  const [data, setData] = useState<T>(() =>
+    resolveInitial(fallback, placeholder, cached, useMock)
+  );
+  const [isLoading, setIsLoading] = useState<boolean>(() => !skip && !cached);
+  const [error, setError] = useState<Error | null>(null);
+  const [isFallback, setIsFallback] = useState<boolean>(
+    () => skip || cached?.isFallback === true
+  );
 
   const run = useCallback(async () => {
     if (skip) {
@@ -66,9 +82,8 @@ export function useRemoteData<T>({
       setIsLoading(false);
       return;
     }
-    const entry = cacheKey ? (cache.get(cacheKey) as CacheEntry<T> | undefined) : undefined;
+    const entry = cacheKey ? getCacheEntry<T>(cacheKey) : undefined;
     const isFresh = Boolean(entry && Date.now() - entry.at <= staleTimeMs);
-    // If we already have something cached, keep the UI stable and revalidate quietly.
     setIsLoading(!entry && !isFresh);
     setError(null);
     try {
@@ -76,23 +91,26 @@ export function useRemoteData<T>({
       if (fallbackOnEmpty && useMock && isEmpty(result)) {
         setData(fallback);
         setIsFallback(true);
-        if (cacheKey) cache.set(cacheKey, { data: fallback, isFallback: true, at: Date.now() });
+        if (cacheKey) setCacheEntry(cacheKey, fallback, true);
       } else {
         setData(result);
         setIsFallback(false);
-        if (cacheKey) cache.set(cacheKey, { data: result, isFallback: false, at: Date.now() });
+        if (cacheKey) setCacheEntry(cacheKey, result, false);
       }
     } catch (err) {
-      const error = err instanceof Error ? err : new Error(String(err));
-      setError(error);
+      const fetchError = err instanceof Error ? err : new Error(String(err));
+      setError(fetchError);
       if (import.meta.env.PROD) {
-        console.warn('[portfolio] API fetch failed:', cacheKey ?? 'unknown', error.message);
+        console.warn('[portfolio] API fetch failed:', cacheKey ?? 'unknown', fetchError.message);
       }
       if (!entry) {
         if (useMock) {
           setData(fallback);
           setIsFallback(true);
-          if (cacheKey) cache.set(cacheKey, { data: fallback, isFallback: true, at: Date.now() });
+          if (cacheKey) setCacheEntry(cacheKey, fallback, true);
+        } else if (placeholder !== undefined) {
+          setData(placeholder);
+          setIsFallback(false);
         } else if (Array.isArray(fallback)) {
           setData([] as T);
           setIsFallback(false);
@@ -106,7 +124,7 @@ export function useRemoteData<T>({
     } finally {
       setIsLoading(false);
     }
-  }, [fetcher, fallback, skip, fallbackOnEmpty, cacheKey, staleTimeMs, useMock]);
+  }, [fetcher, fallback, placeholder, skip, fallbackOnEmpty, cacheKey, staleTimeMs, useMock]);
 
   useEffect(() => {
     void run();

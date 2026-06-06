@@ -8,6 +8,7 @@ import { Footer } from '@/components/layout/Footer';
 import { Spinner } from '@/components/ui/Spinner';
 import { ToastHost } from '@/components/ui/Toast';
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
+import { AppBootstrap } from '@/components/layout/AppBootstrap';
 import { ProtectedRoute } from '@/router/ProtectedRoute';
 import { useAuthStore } from '@/store/authStore';
 
@@ -199,7 +200,9 @@ export const AppRouter = () => {
       <HelmetProvider>
         <BrowserRouter>
           <ScrollManager />
-          <AnimatedRoutes />
+          <AppBootstrap>
+            <AnimatedRoutes />
+          </AppBootstrap>
           <ToastHost />
         </BrowserRouter>
       </HelmetProvider>

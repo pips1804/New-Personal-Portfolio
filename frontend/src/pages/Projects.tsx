@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Seo } from '@/components/layout/Seo';
 import { PageWrapper } from '@/components/layout/PageWrapper';
+import { PageHeader } from '@/components/layout/PageHeader';
 import { ProjectCard } from '@/components/sections/ProjectCard';
 import { ProjectDetailModal } from '@/components/sections/ProjectDetailModal';
 import { Badge } from '@/components/ui/Badge';
@@ -32,19 +33,10 @@ const Projects = () => {
         description="A collection of projects I've shipped or am building."
       />
 
-      <header className="mb-16">
-        <motion.h1
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="font-display text-5xl md:text-6xl tracking-tight"
-        >
-          Projects
-        </motion.h1>
-        <p className="mt-4 text-text-secondary max-w-2xl">
-          Selected work — from production apps to weekend experiments.
-        </p>
-      </header>
+      <PageHeader
+        title="Projects"
+        description="Selected work — from production apps to weekend experiments."
+      />
 
       <div className="flex flex-wrap gap-2 mb-10">
         {tags.map((tag) => (

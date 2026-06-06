@@ -26,6 +26,23 @@ export const mockSettings: SiteSettings = {
   updated_at: now,
 };
 
+/** Neutral shell used while loading (production — no mock flash). */
+export const emptySettings: SiteSettings = {
+  id: '',
+  full_name: '',
+  title: '',
+  bio_short: null,
+  bio_long: null,
+  profile_image: null,
+  resume_url: null,
+  email: null,
+  github_url: null,
+  linkedin_url: null,
+  instagram_url: null,
+  twitter_url: null,
+  updated_at: now,
+};
+
 export const mockTech: Technology[] = [
   { id: 't1', name: 'HTML', category: 'frontend', icon_url: null, proficiency: 5, order_index: 1, created_at: now, updated_at: now },
   { id: 't2', name: 'CSS', category: 'frontend', icon_url: null, proficiency: 5, order_index: 2, created_at: now, updated_at: now },

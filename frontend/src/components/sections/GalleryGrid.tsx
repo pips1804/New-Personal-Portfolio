@@ -5,6 +5,7 @@ import { cn } from '@/utils/cn';
 import type { GalleryImage } from '@shared/types/gallery';
 
 export const GALLERY_PREVIEW_COUNT = 4;
+export const GALLERY_PREVIEW_COUNT_MOBILE = 6;
 
 interface GalleryGridProps {
   images: GalleryImage[];
@@ -15,8 +16,14 @@ interface GalleryGridProps {
 }
 
 const tileSizeClass = {
-  sm: 'h-44 w-44 sm:h-48 sm:w-48',
-  md: 'h-48 w-48 sm:h-56 sm:w-56 md:h-60 md:w-60',
+  sm: cn(
+    'aspect-square w-full rounded-xl',
+    'sm:aspect-auto sm:h-48 sm:w-48 sm:shrink-0 sm:rounded-2xl'
+  ),
+  md: cn(
+    'aspect-square w-full rounded-xl',
+    'sm:aspect-auto sm:h-56 sm:w-56 md:h-60 md:w-60 sm:shrink-0 sm:rounded-2xl'
+  ),
 };
 
 export const GalleryGrid = ({
@@ -47,7 +54,8 @@ export const GalleryGrid = ({
           show: { transition: { staggerChildren: 0.06 } },
         }}
         className={cn(
-          'flex flex-wrap justify-center gap-4',
+          'grid grid-cols-3 gap-2 max-sm:max-w-full',
+          'sm:flex sm:flex-wrap sm:justify-center sm:gap-4',
           className
         )}
       >
@@ -81,7 +89,7 @@ export const GalleryGrid = ({
                 />
               ) : (
                 <div
-                  className="h-full w-full flex items-center justify-center font-display text-3xl text-text-muted/50"
+                  className="h-full w-full flex items-center justify-center font-display text-lg sm:text-3xl text-text-muted/50"
                   style={{
                     background: `linear-gradient(135deg, hsl(${i * 40} 30% 50% / 0.12), hsl(${i * 40 + 60} 30% 30% / 0.12))`,
                   }}
@@ -91,12 +99,12 @@ export const GalleryGrid = ({
               )}
               <div
                 className={cn(
-                  'absolute inset-0 flex items-end justify-center p-3',
+                  'absolute inset-0 flex items-end justify-center p-1.5 sm:p-3',
                   'bg-gradient-to-t from-black/70 via-black/20 to-transparent',
                   'opacity-0 group-hover:opacity-100 transition-opacity duration-300'
                 )}
               >
-                <span className="text-white text-sm font-medium text-center line-clamp-2">
+                <span className="text-white text-[10px] sm:text-sm font-medium text-center line-clamp-2">
                   {label}
                 </span>
               </div>

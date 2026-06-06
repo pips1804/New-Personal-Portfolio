@@ -32,7 +32,9 @@ Render (Express API) → Vercel (React frontend).
 
 ---
 
-## 2. Backend → Render
+## 2. Backend → Render **or** Vercel
+
+### Option A — Render (always-on server)
 
 1. Push the repo to GitHub.
 2. In Render, choose **New → Web Service** and connect the repo.
@@ -49,6 +51,14 @@ Render (Express API) → Vercel (React frontend).
    - `EMAIL_FROM` and `RESEND_API_KEY` (optional — if omitted, contact form logs to console)
 4. Deploy. Verify at `https://<your-render-host>/health`.
 
+### Option B — Vercel (serverless API, second project)
+
+See **[VERCEL-BACKEND.md](./VERCEL-BACKEND.md)** for the full step-by-step guide.
+
+Summary: create a **second** Vercel project with **Root Directory = `backend`**, set
+Supabase + `FRONTEND_URL` env vars, deploy, then point frontend
+`VITE_API_BASE_URL` to `https://<api-project>.vercel.app/api`.
+
 ---
 
 ## 3. Frontend → Vercel
@@ -58,7 +68,7 @@ Render (Express API) → Vercel (React frontend).
 3. Vercel autodetects Vite; the included [`vercel.json`](../frontend/vercel.json)
    already configures rewrites + security headers.
 4. Set environment variables in **Settings → Environment Variables**:
-   - `VITE_API_BASE_URL` → `https://<your-render-host>/api`
+   - `VITE_API_BASE_URL` → `https://<your-api-host>/api` (Render **or** Vercel backend URL)
    - `VITE_SUPABASE_URL`
    - `VITE_SUPABASE_ANON_KEY`
 5. Deploy.

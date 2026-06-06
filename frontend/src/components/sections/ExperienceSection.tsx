@@ -31,6 +31,7 @@ export const ExperienceSection = () => {
           <ol className="space-y-10">
             {experiences.map((exp, i) => {
               const onLeft = i % 2 === 0;
+              const period = formatDateRange(exp.start_date, exp.end_date, exp.is_current);
               return (
                 <li key={exp.id} className="relative">
                   <span
@@ -68,9 +69,9 @@ export const ExperienceSection = () => {
                             </a>
                           )}
                         </div>
-                        <p className="font-mono text-xs text-text-muted mb-4">
-                          {formatDateRange(exp.start_date, exp.end_date)}
-                        </p>
+                        {period && (
+                          <p className="font-mono text-xs text-text-muted mb-4">{period}</p>
+                        )}
                         {exp.description && (
                           <p className="text-sm text-text-secondary mb-4 leading-relaxed">
                             {exp.description}

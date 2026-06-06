@@ -10,6 +10,14 @@ export const formatMonthYear = (iso: string | null | undefined): string => {
   return `${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
 };
 
-export const formatDateRange = (start: string, end: string | null): string => {
+export const formatDateRange = (
+  start: string | null,
+  end: string | null,
+  isCurrent = false
+): string => {
+  if (!start && !end) return '';
+  if (!start && end) return formatMonthYear(end);
+  if (start && isCurrent) return `${formatMonthYear(start)} → Present`;
+  if (start && !end) return formatMonthYear(start);
   return `${formatMonthYear(start)} → ${formatMonthYear(end)}`;
 };

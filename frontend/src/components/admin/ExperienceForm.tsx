@@ -8,7 +8,7 @@ export type ExperienceInput = Omit<Experience, 'id' | 'created_at' | 'updated_at
 const empty: ExperienceInput = {
   company: '',
   role: '',
-  start_date: '',
+  start_date: null,
   end_date: null,
   is_current: false,
   description: '',
@@ -53,12 +53,13 @@ export const ExperienceForm = ({ initial, onSubmit, onCancel }: Props) => {
     try {
       const payload: ExperienceInput = {
         ...form,
+        start_date: form.start_date?.trim() || null,
         achievements: achievementsText
           .split('\n')
           .map((a) => a.trim())
           .filter(Boolean),
         tech_used: techText.split(',').map((t) => t.trim()).filter(Boolean),
-        end_date: form.is_current ? null : form.end_date,
+        end_date: form.is_current ? null : form.end_date?.trim() || null,
       };
       await onSubmit(payload);
     } finally {
@@ -84,14 +85,13 @@ export const ExperienceForm = ({ initial, onSubmit, onCancel }: Props) => {
       </div>
       <div className="grid sm:grid-cols-2 gap-4">
         <Input
-          label="Start date"
+          label="Start date (optional)"
           type="date"
-          required
-          value={form.start_date}
-          onChange={(e) => set('start_date', e.target.value)}
+          value={form.start_date ?? ''}
+          onChange={(e) => set('start_date', e.target.value || null)}
         />
         <Input
-          label="End date"
+          label="End date (optional)"
           type="date"
           value={form.end_date ?? ''}
           disabled={form.is_current}

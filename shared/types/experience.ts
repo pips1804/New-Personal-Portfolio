@@ -2,7 +2,7 @@ export interface Experience {
   id: string;
   company: string;
   role: string;
-  start_date: string;
+  start_date: string | null;
   end_date: string | null;
   is_current: boolean;
   description: string | null;

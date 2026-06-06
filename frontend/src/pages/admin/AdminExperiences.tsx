@@ -94,11 +94,14 @@ const AdminExperiences = () => {
     {
       key: 'period',
       header: 'Period',
-      render: (e) => (
-        <span className="font-mono text-xs text-text-secondary">
-          {formatDateRange(e.start_date, e.end_date)}
-        </span>
-      ),
+      render: (e) => {
+        const period = formatDateRange(e.start_date, e.end_date, e.is_current);
+        return (
+          <span className="font-mono text-xs text-text-secondary">
+            {period || '—'}
+          </span>
+        );
+      },
     },
     {
       key: 'current',

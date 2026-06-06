@@ -42,7 +42,7 @@ create table if not exists public.experiences (
   id             uuid primary key default gen_random_uuid(),
   company        text not null,
   role           text not null,
-  start_date     date not null,
+  start_date     date,
   end_date       date,
   is_current     boolean not null default false,
   description    text,

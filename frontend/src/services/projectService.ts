@@ -43,4 +43,9 @@ export const projectService = {
       })
       .then((r) => r.data.data);
   },
+
+  reorder: (ids: string[]) =>
+    api
+      .patch<ApiEnvelope<{ ids: string[] }>>('/projects/reorder', { ids })
+      .then((r) => r.data.data),
 };

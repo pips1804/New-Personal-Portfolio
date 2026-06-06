@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import { FiEdit2, FiPlus, FiStar, FiTrash2 } from 'react-icons/fi';
 import { AdminLayout } from '@/components/admin/AdminLayout';
@@ -10,6 +10,8 @@ import { ProjectForm, type ProjectInput } from '@/components/admin/ProjectForm';
 import { useContentStore } from '@/store/contentStore';
 import { projectService } from '@/services/projectService';
 import { isUuid } from '@/utils/isUuid';
+import { sortByOrderIndex } from '@/utils/reorder';
+import { usePersistedReorder } from '@/hooks/usePersistedReorder';
 import type { Project } from '@shared/types/project';
 
 const AdminProjects = () => {
@@ -40,6 +42,13 @@ const AdminProjects = () => {
     };
   }, [setProjects]);
 
+  const sortedProjects = useMemo(() => sortByOrderIndex(projects), [projects]);
+  const handleReorder = usePersistedReorder({
+    items: projects,
+    setItems: setProjects,
+    persist: projectService.reorder,
+  });
+
   const openCreate = () => {
     setEditing(null);
     setIsOpen(true);
@@ -53,9 +62,12 @@ const AdminProjects = () => {
   const handleSubmit = async (input: ProjectInput, coverFile: File | null) => {
     try {
       const isExisting = Boolean(editing && isUuid(editing.id));
+      const payload = isExisting
+        ? input
+        : { ...input, order_index: projects.length };
       let saved = isExisting
-        ? await projectService.update(editing!.id, input)
-        : await projectService.create(input);
+        ? await projectService.update(editing!.id, payload)
+        : await projectService.create(payload);
 
       if (editing && !isUuid(editing.id)) {
         remove(editing.id);
@@ -175,11 +187,13 @@ const AdminProjects = () => {
   return (
     <AdminLayout title="Projects" description="Manage every project shown on your site.">
       <DataTable
-        data={projects}
+        data={sortedProjects}
         columns={columns}
         isLoading={isLoading && projects.length === 0}
         rowKey={(p) => p.id}
         searchKeys={['title', 'slug', 'description']}
+        sortable
+        onReorder={handleReorder}
         actions={
           <Button leftIcon={<FiPlus size={14} />} onClick={openCreate}>
             New project

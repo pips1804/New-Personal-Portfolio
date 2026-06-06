@@ -124,20 +124,12 @@ export const ExperienceForm = ({ initial, onSubmit, onCancel }: Props) => {
         value={techText}
         onChange={(e) => setTechText(e.target.value)}
       />
-      <div className="grid sm:grid-cols-2 gap-4">
-        <Input
-          label="Company URL"
-          type="url"
-          value={form.company_url ?? ''}
-          onChange={(e) => set('company_url', e.target.value || null)}
-        />
-        <Input
-          label="Order index"
-          type="number"
-          value={form.order_index}
-          onChange={(e) => set('order_index', Number(e.target.value))}
-        />
-      </div>
+      <Input
+        label="Company URL"
+        type="url"
+        value={form.company_url ?? ''}
+        onChange={(e) => set('company_url', e.target.value || null)}
+      />
       <div className="flex justify-end gap-2 pt-4">
         <Button type="button" variant="ghost" onClick={onCancel}>
           Cancel

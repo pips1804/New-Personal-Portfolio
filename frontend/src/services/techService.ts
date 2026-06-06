@@ -22,4 +22,7 @@ export const techService = {
       })
       .then((r) => r.data.data);
   },
+
+  reorder: (ids: string[]) =>
+    api.patch<ApiEnvelope<{ ids: string[] }>>('/tech/reorder', { ids }).then((r) => r.data.data),
 };

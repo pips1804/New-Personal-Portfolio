@@ -7,11 +7,15 @@ import {
   projectInputSchema,
   projectUpdateSchema,
 } from '../validators/project.validator';
+import { reorderSchema } from '../validators/reorder.validator';
 
 const router = Router();
 
 router.get('/', ctrl.listProjects);
 router.get('/featured', ctrl.listFeatured);
+
+router.patch('/reorder', requireAuth, requireAdmin, validate(reorderSchema), ctrl.reorderProjects);
+
 router.get('/:slug', ctrl.getProjectBySlug);
 
 router.post('/', requireAuth, requireAdmin, validate(projectInputSchema), ctrl.createProject);

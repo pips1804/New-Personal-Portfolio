@@ -13,7 +13,7 @@ export const galleryService = {
       })
       .then((r) => r.data.data);
   },
-  update: (id: string, input: Partial<Pick<GalleryImage, 'title' | 'alt_text' | 'order_index'>>) =>
+  update: (id: string, input: Partial<Pick<GalleryImage, 'title' | 'alt_text'>>) =>
     api
       .patch<ApiEnvelope<GalleryImage>>(`/gallery/${id}`, input)
       .then((r) => r.data.data),
@@ -21,5 +21,10 @@ export const galleryService = {
   remove: (id: string) =>
     api
       .delete<ApiEnvelope<{ id: string }>>(`/gallery/${id}`)
+      .then((r) => r.data.data),
+
+  reorder: (ids: string[]) =>
+    api
+      .patch<ApiEnvelope<{ ids: string[] }>>('/gallery/reorder', { ids })
       .then((r) => r.data.data),
 };

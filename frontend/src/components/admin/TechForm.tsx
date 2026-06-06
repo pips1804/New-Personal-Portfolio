@@ -95,12 +95,6 @@ export const TechForm = ({ initial, onSubmit, onCancel }: Props) => {
         onClear={() => set('icon_url', null)}
         hint="Square icon works best. Saved when you submit the form."
       />
-      <Input
-        label="Order index"
-        type="number"
-        value={form.order_index}
-        onChange={(e) => set('order_index', Number(e.target.value))}
-      />
       <div className="flex justify-end gap-2 pt-4">
         <Button type="button" variant="ghost" onClick={onCancel}>
           Cancel

@@ -1,12 +1,15 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import toast from 'react-hot-toast';
 import { AdminLayout } from '@/components/admin/AdminLayout';
 import { GalleryUploader } from '@/components/admin/GalleryUploader';
 import { AdminGalleryCard } from '@/components/admin/AdminGalleryCard';
+import { SortableGalleryGrid } from '@/components/admin/SortableGalleryGrid';
 import { GlassCard } from '@/components/ui/GlassCard';
 import { useContentStore } from '@/store/contentStore';
 import { galleryService } from '@/services/galleryService';
 import { isUuid } from '@/utils/isUuid';
+import { sortByOrderIndex } from '@/utils/reorder';
+import { usePersistedReorder } from '@/hooks/usePersistedReorder';
 
 const AdminGallery = () => {
   const gallery = useContentStore((s) => s.gallery);
@@ -26,6 +29,13 @@ const AdminGallery = () => {
       cancelled = true;
     };
   }, [setGallery]);
+
+  const sortedGallery = useMemo(() => sortByOrderIndex(gallery), [gallery]);
+  const handleReorder = usePersistedReorder({
+    items: gallery,
+    setItems: setGallery,
+    persist: galleryService.reorder,
+  });
 
   const handleUpload = async (files: File[]) => {
     try {
@@ -73,11 +83,13 @@ const AdminGallery = () => {
             Nothing here yet. Drop some images above to get started.
           </GlassCard>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-            {gallery.map((img) => (
-              <AdminGalleryCard key={img.id} image={img} onDelete={handleDelete} />
-            ))}
-          </div>
+          <SortableGalleryGrid
+            items={sortedGallery}
+            onReorder={handleReorder}
+            renderItem={(img) => (
+              <AdminGalleryCard image={img} onDelete={handleDelete} />
+            )}
+          />
         )}
       </div>
     </AdminLayout>

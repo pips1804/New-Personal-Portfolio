@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import { FiEdit2, FiPlus, FiTrash2 } from 'react-icons/fi';
 import { AdminLayout } from '@/components/admin/AdminLayout';
@@ -14,6 +14,8 @@ import { useContentStore } from '@/store/contentStore';
 import { experienceService } from '@/services/experienceService';
 import { formatDateRange } from '@/utils/formatDate';
 import { isUuid } from '@/utils/isUuid';
+import { sortByOrderIndex } from '@/utils/reorder';
+import { usePersistedReorder } from '@/hooks/usePersistedReorder';
 import type { Experience } from '@shared/types/experience';
 
 const AdminExperiences = () => {
@@ -40,6 +42,13 @@ const AdminExperiences = () => {
     };
   }, [setExperiences]);
 
+  const sortedExperiences = useMemo(() => sortByOrderIndex(experiences), [experiences]);
+  const handleReorder = usePersistedReorder({
+    items: experiences,
+    setItems: setExperiences,
+    persist: experienceService.reorder,
+  });
+
   const openCreate = () => {
     setEditing(null);
     setOpen(true);
@@ -48,9 +57,12 @@ const AdminExperiences = () => {
   const onSubmit = async (input: ExperienceInput) => {
     try {
       const isExisting = Boolean(editing && isUuid(editing.id));
+      const payload = isExisting
+        ? input
+        : { ...input, order_index: experiences.length };
       const saved = isExisting
-        ? await experienceService.update(editing!.id, input)
-        : await experienceService.create(input);
+        ? await experienceService.update(editing!.id, payload)
+        : await experienceService.create(payload);
 
       if (editing && !isUuid(editing.id)) {
         remove(editing.id);
@@ -142,11 +154,13 @@ const AdminExperiences = () => {
   return (
     <AdminLayout title="Experience" description="Manage your work history timeline.">
       <DataTable
-        data={experiences}
+        data={sortedExperiences}
         columns={columns}
         isLoading={isLoading && experiences.length === 0}
         rowKey={(e) => e.id}
         searchKeys={['company', 'role']}
+        sortable
+        onReorder={handleReorder}
         actions={
           <Button leftIcon={<FiPlus size={14} />} onClick={openCreate}>
             New experience

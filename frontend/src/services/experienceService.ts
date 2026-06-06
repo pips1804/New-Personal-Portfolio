@@ -15,4 +15,9 @@ export const experienceService = {
     api
       .delete<ApiEnvelope<{ id: string }>>(`/experiences/${id}`)
       .then((r) => r.data.data),
+
+  reorder: (ids: string[]) =>
+    api
+      .patch<ApiEnvelope<{ ids: string[] }>>('/experiences/reorder', { ids })
+      .then((r) => r.data.data),
 };

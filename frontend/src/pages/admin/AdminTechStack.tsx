@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import { FiEdit2, FiPlus, FiTrash2 } from 'react-icons/fi';
 import { AdminLayout } from '@/components/admin/AdminLayout';
@@ -10,6 +10,8 @@ import { TechForm, type TechInput } from '@/components/admin/TechForm';
 import { useContentStore } from '@/store/contentStore';
 import { techService } from '@/services/techService';
 import { isUuid } from '@/utils/isUuid';
+import { sortByOrderIndex } from '@/utils/reorder';
+import { usePersistedReorder } from '@/hooks/usePersistedReorder';
 import type { Technology } from '@shared/types/tech';
 import { cn } from '@/utils/cn';
 
@@ -37,6 +39,13 @@ const AdminTechStack = () => {
     };
   }, [setTechs]);
 
+  const sortedTechs = useMemo(() => sortByOrderIndex(techs), [techs]);
+  const handleReorder = usePersistedReorder({
+    items: techs,
+    setItems: setTechs,
+    persist: techService.reorder,
+  });
+
   const openCreate = () => {
     setEditing(null);
     setOpen(true);
@@ -45,9 +54,12 @@ const AdminTechStack = () => {
   const onSubmit = async (input: TechInput, iconFile: File | null) => {
     try {
       const isExisting = Boolean(editing && isUuid(editing.id));
+      const payload = isExisting
+        ? input
+        : { ...input, order_index: techs.length };
       let saved = isExisting
-        ? await techService.update(editing!.id, input)
-        : await techService.create(input);
+        ? await techService.update(editing!.id, payload)
+        : await techService.create(payload);
 
       if (editing && !isUuid(editing.id)) {
         remove(editing.id);
@@ -141,11 +153,13 @@ const AdminTechStack = () => {
   return (
     <AdminLayout title="Tech Stack" description="Curate the technologies featured on your site.">
       <DataTable
-        data={techs}
+        data={sortedTechs}
         columns={columns}
         isLoading={isLoading && techs.length === 0}
         rowKey={(t) => t.id}
         searchKeys={['name']}
+        sortable
+        onReorder={handleReorder}
         actions={
           <Button leftIcon={<FiPlus size={14} />} onClick={openCreate}>
             New technology

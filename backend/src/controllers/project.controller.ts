@@ -2,6 +2,7 @@ import type { NextFunction, Request, Response } from 'express';
 import { getSupabaseAdmin } from '../config/supabase';
 import { HttpError } from '../middleware/error.middleware';
 import { uploadFile } from '../services/storage.service';
+import { reorderTable } from '../utils/reorderTable';
 
 const TABLE = 'projects';
 
@@ -162,6 +163,16 @@ export const uploadProjectImages = async (req: Request, res: Response, next: Nex
     if (error) throw new HttpError(400, error.message);
 
     res.status(201).json({ success: true, data });
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const reorderProjects = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { ids } = req.body as { ids: string[] };
+    await reorderTable(TABLE, ids);
+    res.json({ success: true, data: { ids } });
   } catch (err) {
     next(err);
   }

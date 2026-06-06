@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from 'express';
 import { getSupabaseAdmin } from '../config/supabase';
 import { HttpError } from '../middleware/error.middleware';
+import { reorderTable } from '../utils/reorderTable';
 
 const TABLE = 'experiences';
 
@@ -9,7 +10,7 @@ export const listExperiences = async (_req: Request, res: Response, next: NextFu
     const { data, error } = await getSupabaseAdmin()
       .from(TABLE)
       .select('*')
-      .order('start_date', { ascending: false });
+      .order('order_index', { ascending: true });
     if (error) throw new HttpError(500, error.message);
     res.json({ success: true, data });
   } catch (err) {
@@ -53,6 +54,16 @@ export const deleteExperience = async (req: Request, res: Response, next: NextFu
     const { error } = await getSupabaseAdmin().from(TABLE).delete().eq('id', id);
     if (error) throw new HttpError(400, error.message);
     res.json({ success: true, data: { id } });
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const reorderExperiences = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { ids } = req.body as { ids: string[] };
+    await reorderTable(TABLE, ids);
+    res.json({ success: true, data: { ids } });
   } catch (err) {
     next(err);
   }

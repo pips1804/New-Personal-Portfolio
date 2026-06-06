@@ -4,10 +4,13 @@ import { requireAdmin, requireAuth } from '../middleware/auth.middleware';
 import { validate } from '../middleware/validate.middleware';
 import { upload } from '../middleware/upload.middleware';
 import { galleryUpdateSchema } from '../validators/gallery.validator';
+import { reorderSchema } from '../validators/reorder.validator';
 
 const router = Router();
 
 router.get('/', ctrl.listGallery);
+
+router.patch('/reorder', requireAuth, requireAdmin, validate(reorderSchema), ctrl.reorderGallery);
 
 router.post(
   '/',

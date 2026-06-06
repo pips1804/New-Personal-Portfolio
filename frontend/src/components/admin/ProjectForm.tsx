@@ -127,23 +127,15 @@ export const ProjectForm = ({ initial, onSubmit, onCancel, submitLabel = 'Save' 
         onChange={(e) => setTags(e.target.value)}
         placeholder="React, TypeScript, PostgreSQL"
       />
-      <div className="grid sm:grid-cols-2 gap-4">
-        <Input
-          label="Order index"
-          type="number"
-          value={form.order_index}
-          onChange={(e) => set('order_index', Number(e.target.value))}
+      <label className="flex items-center gap-3 text-sm">
+        <input
+          type="checkbox"
+          checked={form.is_featured}
+          onChange={(e) => set('is_featured', e.target.checked)}
+          className="h-4 w-4 rounded accent-current"
         />
-        <label className="flex items-center gap-3 pt-6 text-sm">
-          <input
-            type="checkbox"
-            checked={form.is_featured}
-            onChange={(e) => set('is_featured', e.target.checked)}
-            className="h-4 w-4 rounded accent-current"
-          />
-          <span>Mark as featured</span>
-        </label>
-      </div>
+        <span>Mark as featured</span>
+      </label>
       <div className="flex justify-end gap-2 pt-4">
         <Button type="button" variant="ghost" onClick={onCancel}>
           Cancel

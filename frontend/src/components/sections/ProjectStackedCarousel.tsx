@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 import type { Project } from '@shared/types/project';
@@ -14,6 +14,14 @@ export const ProjectStackedCarousel = ({
   onOpenModal,
 }: ProjectStackedCarouselProps) => {
   const [active, setActive] = useState(0);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth < 640);
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
 
   if (projects.length === 0) return null;
 
@@ -21,11 +29,10 @@ export const ProjectStackedCarousel = ({
   const prevCard = () => setActive((prev) => (prev - 1 + projects.length) % projects.length);
 
   return (
-    <div className="relative w-full max-w-4xl mx-auto flex flex-col items-center py-8">
+    <div className="relative w-full max-w-4xl mx-auto flex flex-col items-center py-4 sm:py-8 overflow-hidden px-2 sm:px-4">
       {/* 3D Stacked Cards Container */}
-      <div className="relative w-full max-w-md aspect-[16/10] flex items-center justify-center overflow-visible my-4">
+      <div className="relative w-full max-w-md h-[340px] sm:h-[380px] flex items-center justify-center overflow-visible my-2 sm:my-4">
         {projects.map((project, index) => {
-          // Calculate offset position relative to active card
           let offset = index - active;
           if (offset < -Math.floor(projects.length / 2)) {
             offset += projects.length;
@@ -37,7 +44,6 @@ export const ProjectStackedCarousel = ({
           const isPrev = offset === -1 || (active === 0 && index === projects.length - 1);
           const isNext = offset === 1 || (active === projects.length - 1 && index === 0);
 
-          // Only render visible cards in stack (active, prev, next)
           if (!isActive && !isPrev && !isNext && Math.abs(offset) > 1) {
             return null;
           }
@@ -46,7 +52,7 @@ export const ProjectStackedCarousel = ({
           let rotate = 0;
           let scale = 0.9;
           let zIndex = 10;
-          let opacity = 0.5;
+          let opacity = 0.3;
 
           if (isActive) {
             x = 0;
@@ -55,17 +61,17 @@ export const ProjectStackedCarousel = ({
             zIndex = 30;
             opacity = 1;
           } else if (offset < 0) {
-            x = -140;
-            rotate = -6;
-            scale = 0.88;
+            x = isMobile ? -25 : -140;
+            rotate = isMobile ? -3 : -6;
+            scale = isMobile ? 0.92 : 0.88;
             zIndex = 20;
-            opacity = 0.65;
+            opacity = isMobile ? 0.4 : 0.65;
           } else if (offset > 0) {
-            x = 140;
-            rotate = 6;
-            scale = 0.88;
+            x = isMobile ? 25 : 140;
+            rotate = isMobile ? 3 : 6;
+            scale = isMobile ? 0.92 : 0.88;
             zIndex = 20;
-            opacity = 0.65;
+            opacity = isMobile ? 0.4 : 0.65;
           }
 
           return (
@@ -80,11 +86,11 @@ export const ProjectStackedCarousel = ({
                 opacity,
               }}
               transition={{
-                duration: 0.45,
+                duration: 0.4,
                 ease: [0.16, 1, 0.3, 1],
               }}
               onClick={() => setActive(index)}
-              className="absolute w-full max-w-sm sm:max-w-md aspect-[16/10] cursor-pointer select-none"
+              className="absolute w-[92%] sm:w-full max-w-sm sm:max-w-md cursor-pointer select-none touch-pan-y"
             >
               <ProjectCard project={project} onOpen={onOpenModal} />
             </motion.div>
@@ -93,17 +99,17 @@ export const ProjectStackedCarousel = ({
       </div>
 
       {/* Navigation Controls & Dot Indicators */}
-      <div className="flex items-center gap-6 mt-6 z-40">
+      <div className="flex items-center gap-4 sm:gap-6 mt-4 sm:mt-6 z-40">
         <button
           type="button"
           onClick={prevCard}
           aria-label="Previous project"
-          className="h-10 w-10 rounded-full glass-card border border-glass-border flex items-center justify-center text-text-secondary hover:text-text-primary hover:scale-105 transition-all"
+          className="h-9 w-9 sm:h-10 sm:w-10 rounded-full glass-card border border-glass-border flex items-center justify-center text-text-secondary hover:text-text-primary active:scale-95 transition-all"
         >
           <FiChevronLeft size={18} />
         </button>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
           {projects.map((p, i) => (
             <button
               key={p.id}
@@ -111,7 +117,7 @@ export const ProjectStackedCarousel = ({
               onClick={() => setActive(i)}
               aria-label={`Go to project ${i + 1}`}
               className={`h-2 rounded-full transition-all ${
-                i === active ? 'w-6 bg-text-primary' : 'w-2 bg-glass-border hover:bg-text-muted'
+                i === active ? 'w-5 sm:w-6 bg-text-primary' : 'w-2 bg-glass-border hover:bg-text-muted'
               }`}
             />
           ))}
@@ -121,7 +127,7 @@ export const ProjectStackedCarousel = ({
           type="button"
           onClick={nextCard}
           aria-label="Next project"
-          className="h-10 w-10 rounded-full glass-card border border-glass-border flex items-center justify-center text-text-secondary hover:text-text-primary hover:scale-105 transition-all"
+          className="h-9 w-9 sm:h-10 sm:w-10 rounded-full glass-card border border-glass-border flex items-center justify-center text-text-secondary hover:text-text-primary active:scale-95 transition-all"
         >
           <FiChevronRight size={18} />
         </button>

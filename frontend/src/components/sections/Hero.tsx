@@ -72,23 +72,23 @@ export const Hero = () => {
   return (
     <section
       id="hero"
-      className="relative min-h-screen min-h-[100dvh] w-full flex flex-col justify-center items-center overflow-hidden px-4 md:px-6 pt-20 pb-16"
+      className="relative min-h-[100dvh] w-full flex flex-col justify-center items-center overflow-hidden px-4 md:px-6 pt-20 sm:pt-24 pb-12 sm:pb-16"
     >
       {/* Signature Halftone Dot Motif Backdrop */}
       <div aria-hidden className="pointer-events-none absolute inset-0 halftone-bg opacity-70" />
 
-      <div className="relative z-10 mx-auto w-full max-w-4xl text-center flex flex-col items-center gap-6">
+      <div className="relative z-10 mx-auto w-full max-w-4xl text-center flex flex-col items-center gap-4 sm:gap-6">
         {/* Micro-label Header Tag */}
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="flex items-center gap-3"
+          className="flex items-center gap-2 sm:gap-3 flex-wrap justify-center"
         >
-          <span className="badge-inverted">
+          <span className="badge-inverted text-[9px] sm:text-[10px]">
             ● Available for work
           </span>
-          <span className="mono-label flex items-center gap-1">
+          <span className="mono-label flex items-center gap-1 text-[9px] sm:text-[10px]">
             <FiMapPin size={11} /> Philippines
           </span>
         </motion.div>
@@ -99,7 +99,7 @@ export const Hero = () => {
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.5, delay: 0.1 }}
         >
-          <GlassCard className="h-28 w-28 md:h-36 md:w-36 rounded-full overflow-hidden p-0 border border-glass-border">
+          <GlassCard className="h-24 w-24 sm:h-28 sm:w-28 md:h-36 md:w-36 rounded-full overflow-hidden p-0 border border-glass-border shadow-md">
             {settings.profile_image ? (
               <img
                 src={settings.profile_image}
@@ -107,7 +107,7 @@ export const Hero = () => {
                 className="h-full w-full object-cover"
               />
             ) : (
-              <div className="h-full w-full bg-white/[0.04] flex items-center justify-center font-display text-4xl text-text-primary">
+              <div className="h-full w-full bg-white/[0.04] flex items-center justify-center font-display text-3xl sm:text-4xl text-text-primary">
                 {settings.full_name?.[0] ?? 'J'}
               </div>
             )}
@@ -119,7 +119,7 @@ export const Hero = () => {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.2 }}
-          className="font-heading text-4xl sm:text-6xl md:text-7xl tracking-tight leading-[1.08] max-w-3xl"
+          className="font-heading text-3xl sm:text-5xl md:text-7xl tracking-tight leading-[1.1] max-w-3xl"
         >
           hi, i'm <span className="font-mono text-text-muted italic">{settings.full_name?.toLowerCase()}</span>
         </motion.h1>

@@ -48,7 +48,7 @@ export const GalleryGrid = ({
           show: { transition: { staggerChildren: 0.06 } },
         }}
         className={cn(
-          'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 py-4',
+          'grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6 py-2 sm:py-4',
           className
         )}
       >

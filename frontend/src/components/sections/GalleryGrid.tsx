@@ -1,44 +1,38 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FiX } from 'react-icons/fi';
+import { GlassCard } from '@/components/ui/GlassCard';
 import { cn } from '@/utils/cn';
 import type { GalleryImage } from '@shared/types/gallery';
 
-export const GALLERY_PREVIEW_COUNT = 4;
-export const GALLERY_PREVIEW_COUNT_MOBILE = 6;
-
 interface GalleryGridProps {
   images: GalleryImage[];
-  /** Fixed tile size (square). */
   tileSize?: 'sm' | 'md';
   className?: string;
   enableLightbox?: boolean;
 }
 
-const tileSizeClass = {
-  sm: cn(
-    'aspect-square w-full rounded-xl',
-    'sm:aspect-auto sm:h-48 sm:w-48 sm:shrink-0 sm:rounded-2xl'
-  ),
-  md: cn(
-    'aspect-square w-full rounded-xl',
-    'sm:aspect-auto sm:h-56 sm:w-56 md:h-60 md:w-60 sm:shrink-0 sm:rounded-2xl'
-  ),
-};
+// Preset subtle organic rotation angles per card (matching bryl-minimal zine aesthetic)
+const TILT_ANGLES = [
+  'rotate-[-1.5deg]',
+  'rotate-[1.8deg]',
+  'rotate-[-0.8deg]',
+  'rotate-[2.2deg]',
+  'rotate-[-1.2deg]',
+  'rotate-[1.4deg]',
+];
 
 export const GalleryGrid = ({
   images,
-  tileSize = 'md',
   className,
   enableLightbox = true,
 }: GalleryGridProps) => {
   const [active, setActive] = useState<GalleryImage | null>(null);
-  const size = tileSizeClass[tileSize];
 
   if (images.length === 0) {
     return (
-      <p className="text-center text-text-muted py-12">
-        No photos yet — check back soon.
+      <p className="text-center text-text-muted py-12 font-mono text-xs uppercase tracking-wider">
+        No photos or certifications yet — check back soon.
       </p>
     );
   }
@@ -54,65 +48,77 @@ export const GalleryGrid = ({
           show: { transition: { staggerChildren: 0.06 } },
         }}
         className={cn(
-          'grid grid-cols-3 gap-2 max-sm:max-w-full',
-          'sm:flex sm:flex-wrap sm:justify-center sm:gap-4',
+          'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 py-4',
           className
         )}
       >
         {images.map((img, i) => {
-          const label = img.title?.trim() || img.alt_text?.trim() || `Photo ${i + 1}`;
+          const title = img.title?.trim() || img.alt_text?.trim() || `Moment ${i + 1}`;
+          const categoryTag = (img.alt_text?.trim() || 'MOMENT').toUpperCase();
+          const tiltClass = TILT_ANGLES[i % TILT_ANGLES.length];
+
           return (
-            <motion.button
+            <motion.div
               key={img.id}
-              type="button"
               variants={{
-                hidden: { opacity: 0, y: 16 },
+                hidden: { opacity: 0, y: 20 },
                 show: { opacity: 1, y: 0, transition: { duration: 0.45 } },
               }}
-              whileHover={{ y: -4 }}
-              onClick={() => enableLightbox && setActive(img)}
-              className={cn(
-                'group relative shrink-0 overflow-hidden rounded-2xl',
-                'border border-glass-border bg-white/[0.03]',
-                'focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30',
-                size,
-                !enableLightbox && 'cursor-default'
-              )}
-              aria-label={label}
+              className="relative group"
             >
-              {img.image_url ? (
-                <img
-                  src={img.image_url}
-                  alt={img.alt_text ?? label}
-                  loading="lazy"
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-              ) : (
-                <div
-                  className="h-full w-full flex items-center justify-center font-display text-lg sm:text-3xl text-text-muted/50"
-                  style={{
-                    background: `linear-gradient(135deg, hsl(${i * 40} 30% 50% / 0.12), hsl(${i * 40 + 60} 30% 30% / 0.12))`,
-                  }}
-                >
-                  {i + 1}
-                </div>
-              )}
-              <div
+              <GlassCard
+                onClick={() => enableLightbox && setActive(img)}
                 className={cn(
-                  'absolute inset-0 flex items-end justify-center p-1.5 sm:p-3',
-                  'bg-gradient-to-t from-black/70 via-black/20 to-transparent',
-                  'opacity-0 group-hover:opacity-100 transition-opacity duration-300'
+                  'p-5 hairline-border flex flex-col justify-between text-center aspect-[4/3] w-full rounded-2xl cursor-pointer select-none relative overflow-hidden bg-neutral-50 dark:bg-black/80 shadow-md transition-all duration-300',
+                  'hover:rotate-0 hover:scale-[1.03] hover:z-20 hover:shadow-xl',
+                  tiltClass
                 )}
               >
-                <span className="text-white text-[10px] sm:text-sm font-medium text-center line-clamp-2">
-                  {label}
-                </span>
-              </div>
-            </motion.button>
+                {/* Theme-aware Dimmed Cover Image Background */}
+                {img.image_url ? (
+                  <div className="absolute inset-0 z-0 overflow-hidden">
+                    <img
+                      src={img.image_url}
+                      alt=""
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 opacity-15 dark:opacity-40"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-neutral-50/95 via-neutral-50/80 to-neutral-50/40 dark:from-black/95 dark:via-black/80 dark:to-black/50" />
+                  </div>
+                ) : (
+                  <div className="absolute inset-0 z-0 halftone-bg opacity-30" />
+                )}
+
+                {/* High Contrast Foreground Content */}
+                <div className="relative z-10 flex flex-col justify-between h-full w-full">
+                  {/* Category Tag Header */}
+                  <div className="flex justify-center">
+                    <span className="mono-label text-[9px] text-neutral-950 dark:text-white/80 uppercase tracking-widest py-0.5 px-2.5 rounded-full border border-neutral-400 dark:border-white/15 bg-neutral-200/90 dark:bg-black/40 font-bold shadow-2xs">
+                      {categoryTag}
+                    </span>
+                  </div>
+
+                  {/* Centered Title */}
+                  <div className="my-auto py-2">
+                    <h3 className="font-display font-extrabold text-base sm:text-lg text-neutral-950 dark:text-white leading-snug line-clamp-2">
+                      {title}
+                    </h3>
+                  </div>
+
+                  {/* Bottom Bracket Action Pill */}
+                  <div className="pt-2 border-t border-neutral-300 dark:border-white/15 w-full flex justify-center">
+                    <span className="mono-label text-[9px] text-neutral-950 dark:text-white/80 group-hover:bg-neutral-950 group-hover:text-white dark:group-hover:bg-white dark:group-hover:text-black transition-all inline-flex items-center gap-1.5 py-1 px-3 border border-neutral-400 dark:border-white/20 rounded-full bg-neutral-200/90 dark:bg-black/40 font-bold shadow-2xs">
+                      ⟨ VIEW PHOTO ⟩
+                    </span>
+                  </div>
+                </div>
+              </GlassCard>
+            </motion.div>
           );
         })}
       </motion.div>
 
+      {/* Lightbox Overlay */}
       <AnimatePresence>
         {enableLightbox && active && (
           <motion.div
@@ -127,7 +133,7 @@ export const GalleryGrid = ({
               type="button"
               onClick={() => setActive(null)}
               aria-label="Close"
-              className="absolute top-4 right-4 h-10 w-10 rounded-full glass-card flex items-center justify-center text-white"
+              className="absolute top-4 right-4 h-10 w-10 rounded-full glass-card flex items-center justify-center text-white border border-glass-border"
             >
               <FiX size={18} />
             </button>
@@ -136,21 +142,21 @@ export const GalleryGrid = ({
               animate={{ scale: 1 }}
               exit={{ scale: 0.92 }}
               transition={{ duration: 0.25 }}
-              className="max-w-5xl max-h-[85vh] flex flex-col items-center gap-4"
+              className="max-w-4xl max-h-[85vh] flex flex-col items-center gap-4 p-4 glass-card rounded-2xl hairline-border"
               onClick={(e) => e.stopPropagation()}
             >
               {active.image_url ? (
                 <img
                   src={active.image_url}
                   alt={active.alt_text ?? active.title ?? ''}
-                  className="max-w-full max-h-[75vh] rounded-2xl object-contain"
+                  className="max-w-full max-h-[70vh] rounded-xl object-contain"
                 />
               ) : null}
-              {(active.title || active.alt_text) && (
-                <p className="text-white/90 text-sm font-medium text-center">
+              <div className="text-center space-y-1">
+                <p className="text-white text-base font-bold font-display">
                   {active.title ?? active.alt_text}
                 </p>
-              )}
+              </div>
             </motion.div>
           </motion.div>
         )}

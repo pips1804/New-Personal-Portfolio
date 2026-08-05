@@ -2,44 +2,44 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { FiArrowRight } from 'react-icons/fi';
 import { useGallery } from '@/hooks/useGallery';
-import { useMediaQuery } from '@/hooks/useMediaQuery';
-import {
-  GalleryGrid,
-  GALLERY_PREVIEW_COUNT,
-  GALLERY_PREVIEW_COUNT_MOBILE,
-} from '@/components/sections/GalleryGrid';
+import { GalleryGrid } from '@/components/sections/GalleryGrid';
 
 export const GallerySection = () => {
   const { data: gallery } = useGallery();
-  const isMobile = useMediaQuery('(max-width: 639px)');
-  const previewCount = isMobile ? GALLERY_PREVIEW_COUNT_MOBILE : GALLERY_PREVIEW_COUNT;
-  const preview = gallery.slice(0, previewCount);
-  const hasMore = gallery.length > previewCount;
+  const preview = gallery.slice(0, 4);
 
   return (
-    <section id="gallery" className="relative px-4 md:px-6 py-24">
-      <div className="mx-auto max-w-6xl">
-        <div className="flex items-end justify-between mb-10 flex-wrap gap-4">
-          <motion.h2
-            initial={{ opacity: 0, y: 20 }}
+    <section id="gallery" className="relative px-4 md:px-6 py-20 border-t border-glass-border">
+      <div className="mx-auto max-w-5xl space-y-8">
+        <div className="flex items-end justify-between flex-wrap gap-4">
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-100px' }}
-            transition={{ duration: 0.6 }}
-            className="font-display text-4xl md:text-5xl tracking-tight"
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+            className="space-y-2"
           >
-            Gallery
-          </motion.h2>
-          {(hasMore || gallery.length > 0) && (
+            <div className="mono-label flex items-center gap-2">
+              <span>04</span>
+              <span className="text-text-muted">—</span>
+              <span>gallery & moments</span>
+            </div>
+            <h2 className="font-heading text-2xl sm:text-3xl font-semibold tracking-tight text-text-primary">
+              Visual Highlights
+            </h2>
+          </motion.div>
+
+          {gallery.length > 0 && (
             <Link
               to="/gallery"
-              className="inline-flex items-center gap-1 text-sm text-text-secondary hover:text-text-primary transition-colors"
+              className="inline-flex items-center gap-1 font-mono text-xs uppercase tracking-wider text-text-muted hover:text-text-primary transition-colors"
             >
-              View all photos <FiArrowRight size={14} />
+              all photos <FiArrowRight size={12} />
             </Link>
           )}
         </div>
 
-        <GalleryGrid images={preview} tileSize="md" />
+        <GalleryGrid images={preview} />
       </div>
     </section>
   );

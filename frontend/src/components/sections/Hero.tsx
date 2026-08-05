@@ -1,25 +1,24 @@
 import { useEffect, useMemo, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { FiArrowDown, FiDownload } from 'react-icons/fi';
+import { FiArrowDown, FiDownload, FiMapPin, FiMail } from 'react-icons/fi';
 import { Button } from '@/components/ui/Button';
 import { GlassCard } from '@/components/ui/GlassCard';
 import { useSettings } from '@/hooks/useSettings';
 
 const DEFAULT_HEADLINES = [
-  'Full-stack engineer',
-  'Interface craftsman',
-  'Database whisperer',
-  'Product-minded builder',
+  'full-stack engineer',
+  'interface craftsman',
+  'database whisperer',
+  'product-minded builder',
 ];
 
-/** Split admin "Title / headline" into typewriter lines (use | between phrases). */
 const parseHeadlines = (title: string | null | undefined): string[] => {
   if (!title?.trim()) return DEFAULT_HEADLINES;
   if (title.includes('|')) {
-    const parts = title.split('|').map((s) => s.trim()).filter(Boolean);
+    const parts = title.split('|').map((s) => s.trim().toLowerCase()).filter(Boolean);
     return parts.length > 0 ? parts : DEFAULT_HEADLINES;
   }
-  return [title.trim()];
+  return [title.trim().toLowerCase()];
 };
 
 const useTypewriter = (words: string[], speed = 70, hold = 1600) => {
@@ -66,106 +65,108 @@ export const Hero = () => {
     document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' });
   };
 
+  const scrollToContact = () => {
+    document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
+  };
+
   return (
     <section
       id="hero"
-      className="relative min-h-screen w-full flex items-center justify-center overflow-hidden px-4 md:px-6 lg:px-10 pt-16 pb-16"
+      className="relative min-h-screen min-h-[100dvh] w-full flex flex-col justify-center items-center overflow-hidden px-4 md:px-6 pt-20 pb-16"
     >
-      {/* Ambient background — floating orbs */}
-      <div aria-hidden className="pointer-events-none absolute inset-0">
-        <motion.div
-          className="absolute top-1/4 -left-40 h-96 w-96 rounded-full opacity-30 blur-3xl"
-          style={{ background: 'radial-gradient(circle, rgba(255,255,255,0.4), transparent 70%)' }}
-          animate={{ x: [0, 40, 0], y: [0, 30, 0] }}
-          transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }}
-        />
-        <motion.div
-          className="absolute bottom-1/4 -right-40 h-[28rem] w-[28rem] rounded-full opacity-20 blur-3xl"
-          style={{ background: 'radial-gradient(circle, rgba(255,255,255,0.4), transparent 70%)' }}
-          animate={{ x: [0, -50, 0], y: [0, -30, 0] }}
-          transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }}
-        />
-        <div
-          className="absolute inset-0 opacity-[0.03] mix-blend-overlay"
-          style={{
-            backgroundImage:
-              'url("data:image/svg+xml,%3Csvg viewBox=\'0 0 200 200\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cfilter id=\'n\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'0.9\' numOctaves=\'2\'/%3E%3C/filter%3E%3Crect width=\'100%25\' height=\'100%25\' filter=\'url(%23n)\'/%3E%3C/svg%3E")',
-          }}
-        />
-      </div>
+      {/* Signature Halftone Dot Motif Backdrop */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 halftone-bg opacity-70" />
 
-      <div className="relative z-10 mx-auto w-full max-w-6xl text-center flex flex-col items-center gap-6">
+      <div className="relative z-10 mx-auto w-full max-w-4xl text-center flex flex-col items-center gap-6">
+        {/* Micro-label Header Tag */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.6, ease: 'easeOut' }}
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className="flex items-center gap-3"
         >
-          <GlassCard
-            glow
-            className="h-32 w-32 md:h-40 md:w-40 lg:h-44 lg:w-44 !rounded-full flex items-center justify-center overflow-hidden p-0"
-          >
+          <span className="badge-inverted">
+            ● Available for work
+          </span>
+          <span className="mono-label flex items-center gap-1">
+            <FiMapPin size={11} /> Philippines
+          </span>
+        </motion.div>
+
+        {/* Profile Avatar */}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.92 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.5, delay: 0.1 }}
+        >
+          <GlassCard className="h-28 w-28 md:h-36 md:w-36 rounded-full overflow-hidden p-0 border border-glass-border">
             {settings.profile_image ? (
               <img
                 src={settings.profile_image}
                 alt={settings.full_name ?? 'Profile'}
-                className="h-full w-full object-cover rounded-full"
+                className="h-full w-full object-cover"
               />
             ) : (
-              <span className="font-display text-6xl tracking-tight text-text-secondary">
+              <div className="h-full w-full bg-white/[0.04] flex items-center justify-center font-display text-4xl text-text-primary">
                 {settings.full_name?.[0] ?? 'J'}
-              </span>
+              </div>
             )}
           </GlassCard>
         </motion.div>
 
+        {/* Main Title (Geist font, lowercase / clean) */}
         <motion.h1
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.1 }}
-          className="font-display text-5xl sm:text-6xl md:text-7xl lg:text-8xl tracking-tight leading-[1.05] max-w-5xl"
+          transition={{ duration: 0.5, delay: 0.2 }}
+          className="font-heading text-4xl sm:text-6xl md:text-7xl tracking-tight leading-[1.08] max-w-3xl"
         >
-          Hi, I'm{' '}
-          <span className="italic font-light text-text-secondary">
-            {settings.full_name}
-          </span>
+          hi, i'm <span className="font-mono text-text-muted italic">{settings.full_name?.toLowerCase()}</span>
         </motion.h1>
 
+        {/* Typewriter Terminal Role (Geist Mono Register) */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="h-8 flex items-center justify-center font-mono text-sm md:text-base lg:text-lg text-text-secondary"
+          transition={{ duration: 0.5, delay: 0.3 }}
+          className="h-8 inline-flex items-center font-mono text-xs sm:text-sm text-text-secondary bg-white/[0.03] px-4 py-1.5 rounded-md border border-glass-border"
         >
+          <span className="text-text-muted mr-2">&gt;</span>
           <span aria-live="polite">{role}</span>
-          <span className="ml-1 inline-block w-[2px] h-5 bg-text-secondary animate-pulse" aria-hidden />
+          <span className="ml-1 inline-block w-[2px] h-4 bg-text-primary animate-pulse" aria-hidden />
         </motion.div>
 
+        {/* Short Bio */}
         <motion.p
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.3 }}
-          className="max-w-2xl text-base md:text-lg text-text-secondary leading-relaxed"
+          transition={{ duration: 0.5, delay: 0.4 }}
+          className="max-w-2xl text-sm sm:text-base text-text-secondary leading-relaxed font-body"
         >
           {settings.bio_short}
         </motion.p>
 
+        {/* Action Buttons */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.4 }}
-          className="flex flex-wrap items-center justify-center gap-3 mt-4"
+          transition={{ duration: 0.5, delay: 0.5 }}
+          className="flex flex-wrap items-center justify-center gap-3 mt-2"
         >
-          <Button size="lg" onClick={scrollToProjects}>
-            View Projects
+          <Button size="md" onClick={scrollToProjects}>
+            View Projects ↗
+          </Button>
+          <Button size="md" variant="glass" leftIcon={<FiMail size={13} />} onClick={scrollToContact}>
+            Contact Me
           </Button>
           {settings.resume_url && (
             <Button
-              size="lg"
+              size="md"
               variant="glass"
-              leftIcon={<FiDownload size={14} />}
+              leftIcon={<FiDownload size={13} />}
               onClick={() => window.open(settings.resume_url!, '_blank')}
             >
-              Download Resume
+              Resume CV
             </Button>
           )}
         </motion.div>
@@ -182,7 +183,7 @@ export const Hero = () => {
         animate={{ y: [0, 6, 0] }}
         transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
       >
-        <FiArrowDown size={18} />
+        <FiArrowDown size={16} />
       </motion.button>
     </section>
   );

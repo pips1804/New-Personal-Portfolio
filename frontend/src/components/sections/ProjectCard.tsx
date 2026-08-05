@@ -1,7 +1,6 @@
 import { motion } from 'framer-motion';
-import { FiExternalLink, FiGithub } from 'react-icons/fi';
+import { FiExternalLink, FiGithub, FiArrowRight, FiStar } from 'react-icons/fi';
 import { GlassCard } from '@/components/ui/GlassCard';
-import { Badge } from '@/components/ui/Badge';
 import { truncate } from '@/utils/truncate';
 import type { Project } from '@shared/types/project';
 
@@ -14,61 +13,82 @@ export const ProjectCard = ({ project, onOpen }: Props) => {
   return (
     <motion.article
       whileHover={{ y: -4 }}
-      transition={{ duration: 0.25 }}
-      className="group h-full"
+      transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+      className="group h-full w-full"
     >
-      <GlassCard className="overflow-hidden h-full flex flex-col">
-        <button
-          type="button"
-          onClick={() => onOpen?.(project)}
-          className="relative block aspect-[16/10] w-full shrink-0 overflow-hidden text-left"
-          aria-label={`Open ${project.title}`}
-        >
-          {project.cover_image ? (
+      <GlassCard className="p-4 sm:p-5 hairline-border flex flex-col justify-between aspect-[16/10] w-full rounded-2xl relative overflow-hidden bg-neutral-50 dark:bg-black/80 shadow-md">
+        {/* Faded Cover Image Background */}
+        {project.cover_image ? (
+          <div className="absolute inset-0 z-0 overflow-hidden">
             <img
               src={project.cover_image}
-              alt={project.title}
+              alt=""
               loading="lazy"
-              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 opacity-15 dark:opacity-40"
             />
-          ) : (
-            <div className="h-full w-full bg-gradient-to-br from-white/5 to-white/[0.02] flex items-center justify-center">
-              <span className="font-display text-4xl text-text-muted">
-                {project.title.charAt(0)}
-              </span>
-            </div>
-          )}
-          {project.is_featured && (
-            <Badge variant="solid" className="absolute top-3 left-3">
-              Featured
-            </Badge>
-          )}
-        </button>
+            <div className="absolute inset-0 bg-gradient-to-t from-neutral-50/98 via-neutral-50/85 to-neutral-50/45 dark:from-black/95 dark:via-black/80 dark:to-black/50" />
+          </div>
+        ) : (
+          <div className="absolute inset-0 z-0 halftone-bg opacity-30" />
+        )}
 
-        <div className="p-4 flex flex-col flex-1 min-h-0 gap-3">
-          <h3 className="font-heading font-semibold text-lg leading-tight">
-            {project.title}
-          </h3>
-          <p className="text-sm text-text-secondary leading-relaxed flex-1 min-h-[3.75rem]">
-            {truncate(project.description, 130)}
-          </p>
-          <div className="mt-auto flex flex-col gap-3">
-            <div className="flex flex-wrap gap-1.5 min-h-[1.75rem] content-start">
-              {project.tech_tags.slice(0, 4).map((tag) => (
-                <Badge key={tag} variant="outline">
-                  {tag}
-                </Badge>
-              ))}
+        {/* Foreground Content */}
+        <div className="relative z-10 flex flex-col justify-between h-full space-y-2">
+          {/* Top Tag Badges Row (Star Icon instead of FEATURED text) */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            {project.is_featured && (
+              <span className="badge-inverted font-mono text-[10px] py-1 px-2.5 shadow-sm inline-flex items-center gap-1">
+                <FiStar size={10} className="fill-current" />
+              </span>
+            )}
+            {project.tech_tags.slice(0, 2).map((tag) => (
+              <span
+                key={tag}
+                className="mono-label text-[9px] py-0.5 px-2 rounded-full border border-neutral-400 dark:border-white/20 text-neutral-950 dark:text-white bg-neutral-200/90 dark:bg-black/50 font-bold shadow-2xs"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+
+          {/* Center Info: App Icon + Title + Description */}
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-3">
+              <div className="h-9 w-9 sm:h-10 sm:w-10 rounded-xl overflow-hidden shrink-0 border border-neutral-300 dark:border-white/20 bg-white dark:bg-black/60 flex items-center justify-center shadow-md">
+                {project.cover_image ? (
+                  <img
+                    src={project.cover_image}
+                    alt={project.title}
+                    loading="lazy"
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <span className="font-mono text-lg font-bold text-neutral-950 dark:text-white">
+                    {project.title.charAt(0)}
+                  </span>
+                )}
+              </div>
+              <h3 className="font-display text-base sm:text-lg font-extrabold tracking-tight text-neutral-950 dark:text-white leading-tight line-clamp-1">
+                {project.title}
+              </h3>
             </div>
-            <div className="flex items-center gap-2 pt-2 border-t border-glass-border min-h-[2.25rem]">
+
+            <p className="text-xs text-neutral-800 dark:text-white/80 leading-relaxed font-body font-medium line-clamp-2">
+              {truncate(project.description, 90)}
+            </p>
+          </div>
+
+          {/* Action Buttons Row */}
+          <div className="flex items-center justify-between gap-2 pt-2 border-t border-neutral-300 dark:border-white/15 shrink-0">
+            <div className="flex items-center gap-2">
               {project.live_url && (
                 <a
                   href={project.live_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-xs text-text-secondary hover:text-text-primary transition-colors"
+                  className="mono-label border border-neutral-400 dark:border-white/25 hover:bg-neutral-950 hover:text-white dark:hover:bg-white dark:hover:text-black text-neutral-950 dark:text-white transition-all flex items-center gap-1 py-1 px-2.5 text-[9px] rounded-full bg-neutral-200/90 dark:bg-black/50 font-bold shadow-2xs"
                 >
-                  <FiExternalLink size={12} /> Live
+                  <FiExternalLink size={10} /> Live ↗
                 </a>
               )}
               {project.github_url && (
@@ -76,12 +96,20 @@ export const ProjectCard = ({ project, onOpen }: Props) => {
                   href={project.github_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-xs text-text-secondary hover:text-text-primary transition-colors"
+                  className="mono-label border border-neutral-400 dark:border-white/25 hover:bg-neutral-950 hover:text-white dark:hover:bg-white dark:hover:text-black text-neutral-950 dark:text-white transition-all flex items-center gap-1 py-1 px-2.5 text-[9px] rounded-full bg-neutral-200/90 dark:bg-black/50 font-bold shadow-2xs"
                 >
-                  <FiGithub size={12} /> Code
+                  <FiGithub size={10} /> Source ↗
                 </a>
               )}
             </div>
+
+            <button
+              type="button"
+              onClick={() => onOpen?.(project)}
+              className="mono-label text-[9px] text-neutral-950 hover:text-neutral-600 dark:text-white/80 dark:hover:text-white transition-colors inline-flex items-center gap-1 cursor-pointer font-bold shrink-0"
+            >
+              details <FiArrowRight size={10} />
+            </button>
           </div>
         </div>
       </GlassCard>

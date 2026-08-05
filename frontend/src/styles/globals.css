@@ -1,63 +1,112 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 /* ============================================================
-   Liquid Glass Minimalism — Design Tokens
+   Geist & Geist Pixel Font Declarations
+   ============================================================ */
+
+@font-face {
+  font-family: "Geist Pixel Square";
+  src: url("https://cdn.jsdelivr.net/gh/vercel/geist-font@main/packages/next/dist/fonts/geist-pixel/GeistPixel-Square.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Geist Pixel Grid";
+  src: url("https://cdn.jsdelivr.net/gh/vercel/geist-font@main/packages/next/dist/fonts/geist-pixel/GeistPixel-Grid.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Geist Pixel Circle";
+  src: url("https://cdn.jsdelivr.net/gh/vercel/geist-font@main/packages/next/dist/fonts/geist-pixel/GeistPixel-Circle.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ============================================================
+   bryl-minimal design language — Design Tokens & Theme System
+   Monochrome, typography-driven zine aesthetic with halftone dot pattern
    ============================================================ */
 
 :root {
-  /* Light Mode */
-  --bg-primary: #f8f8f8;
-  --bg-secondary: #ffffff;
-  --glass-bg: rgba(255, 255, 255, 0.12);
-  --glass-border: rgba(255, 255, 255, 0.25);
-  --glass-shadow: rgba(0, 0, 0, 0.08);
-  /* Navbar — frosted glass over page content */
-  --glass-nav-bg: rgba(255, 255, 255, 0.52);
-  --glass-nav-bg-scrolled: rgba(255, 255, 255, 0.65);
-  --glass-nav-blur: 10px;
+  /* Light Theme — bryl-minimal spec */
+  --bg-primary: #ffffff;
+  --bg-secondary: #fafafa;
+  --ink: #0a0a0a;
+
+  --gray-50: #fafafa;
+  --gray-100: #f5f5f5;
+  --gray-200: #e9e9e9;
+  --gray-300: #d4d4d4;
+  --gray-400: #a3a3a3;
+  --gray-500: #737373;
+
+  --glass-bg: rgba(250, 250, 250, 0.7);
+  --glass-border: #e9e9e9;
+  --glass-shadow: 0 8px 22px -14px rgba(0, 0, 0, 0.12);
+  --glass-shadow-hover: 0 18px 36px -20px rgba(0, 0, 0, 0.22);
+  
+  --glass-nav-bg: rgba(255, 255, 255, 0.85);
+  --glass-nav-bg-scrolled: rgba(255, 255, 255, 0.94);
+  --glass-nav-blur: 12px;
+
   --text-primary: #0a0a0a;
-  --text-secondary: #4a4a4a;
-  --text-muted: #9a9a9a;
-  --glow: rgba(255, 255, 255, 0.6);
+  --text-secondary: #737373;
+  --text-muted: #a3a3a3;
+  --glow: rgba(0, 0, 0, 0.04);
   --accent: #0a0a0a;
 
-  --scrollbar-track: var(--bg-primary);
-  --scrollbar-thumb: rgba(0, 0, 0, 0.16);
-  --scrollbar-thumb-hover: rgba(0, 0, 0, 0.26);
+  --dot-color: rgba(10, 10, 10, 0.14);
 
-  /* Spacing scale */
-  --space-xs: 4px;
-  --space-sm: 8px;
-  --space-md: 16px;
-  --space-lg: 24px;
-  --space-xl: 40px;
-  --space-2xl: 64px;
-  --space-3xl: 96px;
+  --scrollbar-track: #ffffff;
+  --scrollbar-thumb: #d4d4d4;
+  --scrollbar-thumb-hover: #a3a3a3;
 }
 
 [data-theme="dark"] {
-  --bg-primary: #080808;
-  --bg-secondary: #111111;
-  --glass-bg: rgba(255, 255, 255, 0.035);
-  --glass-border: rgba(255, 255, 255, 0.06);
-  --glass-shadow: rgba(0, 0, 0, 0.2);
-  --glass-nav-bg: rgba(12, 12, 12, 0.58);
-  --glass-nav-bg-scrolled: rgba(8, 8, 8, 0.7);
-  --glass-nav-blur: 12px;
-  --text-primary: #f0f0f0;
-  --text-secondary: #a0a0a0;
-  --text-muted: #555555;
-  --glow: rgba(255, 255, 255, 0.12);
-  --accent: #f0f0f0;
+  /* Dark Theme — bryl-minimal spec */
+  --bg-primary: #0c0c0f;
+  --bg-secondary: #18181b;
+  --ink: #f4f4f5;
 
-  --scrollbar-track: var(--bg-primary);
-  --scrollbar-thumb: rgba(255, 255, 255, 0.14);
-  --scrollbar-thumb-hover: rgba(255, 255, 255, 0.24);
+  --gray-50: #18181b;
+  --gray-100: #1e1e22;
+  --gray-200: #2a2a30;
+  --gray-300: #3a3a42;
+  --gray-400: #8a8a92;
+  --gray-500: #a0a0a8;
+
+  --glass-bg: rgba(24, 24, 27, 0.7);
+  --glass-border: #2a2a30;
+  --glass-shadow: 0 8px 24px -14px rgba(0, 0, 0, 0.4);
+  --glass-shadow-hover: 0 18px 36px -20px rgba(0, 0, 0, 0.6);
+  
+  --glass-nav-bg: rgba(12, 12, 15, 0.85);
+  --glass-nav-bg-scrolled: rgba(12, 12, 15, 0.94);
+  --glass-nav-blur: 12px;
+
+  --text-primary: #f4f4f5;
+  --text-secondary: #a0a0a8;
+  --text-muted: #8a8a92;
+  --glow: rgba(255, 255, 255, 0.04);
+  --accent: #f4f4f5;
+
+  --dot-color: rgba(244, 244, 245, 0.08);
+
+  --scrollbar-track: #0c0c0f;
+  --scrollbar-thumb: #3a3a42;
+  --scrollbar-thumb-hover: #8a8a92;
 }
 
 /* ============================================================
    Tailwind v4 — Theme Extension
-   Maps CSS tokens to Tailwind utilities (bg-bg-primary, text-text-muted, etc.)
    ============================================================ */
 
 @theme {
@@ -70,22 +119,17 @@
   --color-text-muted: var(--text-muted);
   --color-accent: var(--accent);
 
-  --font-display: "Playfair Display", "Cormorant Garamond", serif;
-  --font-heading: "DM Sans", "Syne", sans-serif;
-  --font-body: "Inter", "Plus Jakarta Sans", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-display: "Geist Pixel Square", "Geist Mono", monospace;
+  --font-heading: "Geist", "Inter", sans-serif;
+  --font-body: "Geist", "Inter", sans-serif;
+  --font-mono: "Geist Mono", "JetBrains Mono", monospace;
+  --font-serif: "Source Serif 4", Georgia, serif;
 
-  --radius-glass: 20px;
-
-  /* NOTE: do NOT redefine --spacing-{xs,sm,md,lg,xl,2xl,3xl} here.
-     Those names collide with Tailwind v4's container scale used by
-     max-w-md, max-w-2xl, etc. The default spacing scale (--spacing: 0.25rem)
-     already gives us p-1=4px, p-2=8px, p-4=16px, p-6=24px, p-10=40px,
-     p-16=64px, p-24=96px — which is what we use throughout the codebase. */
+  --radius-glass: 16px;
 }
 
 /* ============================================================
-   Base
+   Base & Typography
    ============================================================ */
 
 * {
@@ -94,6 +138,7 @@
 
 html {
   scrollbar-gutter: stable;
+  font-size: 15px;
 }
 
 html,
@@ -106,8 +151,8 @@ body,
 html::-webkit-scrollbar,
 body::-webkit-scrollbar,
 .themed-scrollbar::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 6px;
+  height: 6px;
 }
 
 html::-webkit-scrollbar-track,
@@ -121,19 +166,12 @@ body::-webkit-scrollbar-thumb,
 .themed-scrollbar::-webkit-scrollbar-thumb {
   background-color: var(--scrollbar-thumb);
   border-radius: 9999px;
-  border: 3px solid var(--scrollbar-track);
 }
 
 html::-webkit-scrollbar-thumb:hover,
 body::-webkit-scrollbar-thumb:hover,
 .themed-scrollbar::-webkit-scrollbar-thumb:hover {
   background-color: var(--scrollbar-thumb-hover);
-}
-
-html::-webkit-scrollbar-corner,
-body::-webkit-scrollbar-corner,
-.themed-scrollbar::-webkit-scrollbar-corner {
-  background: var(--scrollbar-track);
 }
 
 html,
@@ -145,7 +183,7 @@ body {
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  transition: background-color 0.3s ease, color 0.3s ease;
+  transition: background-color 0.5s ease, color 0.5s ease, border-color 0.5s ease;
 }
 
 h1,
@@ -156,6 +194,7 @@ h5,
 h6 {
   font-family: var(--font-heading);
   color: var(--text-primary);
+  letter-spacing: -0.02em;
 }
 
 a {
@@ -163,7 +202,66 @@ a {
   text-decoration: none;
 }
 
-/* Respect user motion preferences */
+::selection {
+  background-color: var(--ink);
+  color: var(--bg-primary);
+}
+
+/* ============================================================
+   bryl-minimal Custom Signature Utilities
+   ============================================================ */
+
+/* Signature micro-label register: 9-11px, UPPERCASE, tracked (+1px) */
+.mono-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--gray-400);
+}
+
+/* Inverted Chip / Badge — Highest Emphasis */
+.badge-inverted {
+  background-color: var(--ink);
+  color: var(--bg-primary);
+  border-radius: 9999px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  padding: 2px 8px;
+}
+
+/* Standard Hairline Mono Pill */
+.badge-hairline {
+  background-color: transparent;
+  color: var(--gray-500);
+  border: 1px solid var(--glass-border);
+  border-radius: 9999px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  padding: 2px 8px;
+}
+
+/* Print-style Halftone Dot Pattern Motif */
+.halftone-bg {
+  background-image: radial-gradient(var(--dot-color) 1px, transparent 1px);
+  background-size: 8px 8px;
+  mask-image: radial-gradient(circle at 50% 30%, black 40%, transparent 85%);
+  -webkit-mask-image: radial-gradient(circle at 50% 30%, black 40%, transparent 85%);
+}
+
+/* Hairline border helper */
+.hairline-border {
+  border: 1px solid var(--glass-border);
+}
+
+/* Reduced motion rules */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

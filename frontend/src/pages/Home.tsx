@@ -3,8 +3,7 @@ import { Seo } from '@/components/layout/Seo';
 import { useSettings } from '@/hooks/useSettings';
 import { Hero } from '@/components/sections/Hero';
 import { About } from '@/components/sections/About';
-import { TechStackPreview } from '@/components/sections/TechStackPreview';
-import { ExperienceSection } from '@/components/sections/ExperienceSection';
+import { ExperienceAndTech } from '@/components/sections/ExperienceAndTech';
 import { ProjectsPreview } from '@/components/sections/ProjectsPreview';
 import { GallerySection } from '@/components/sections/GallerySection';
 import { Contact } from '@/components/sections/Contact';
@@ -32,10 +31,10 @@ const Home = () => {
       <Helmet>
         <script type="application/ld+json">{JSON.stringify(personLd)}</script>
       </Helmet>
+
       <Hero />
       <About />
-      <TechStackPreview />
-      <ExperienceSection />
+      <ExperienceAndTech />
       <ProjectsPreview />
       <GallerySection />
       <Contact />

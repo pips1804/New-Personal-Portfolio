@@ -9,18 +9,17 @@ import { cn } from '@/utils/cn';
 
 interface NavItem {
   label: string;
-  href: string; // hash for in-page, slash for routes
+  href: string;
   sectionId?: string;
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { label: 'Home', href: '#hero', sectionId: 'hero' },
-  { label: 'About', href: '#about', sectionId: 'about' },
-  { label: 'Stack', href: '#tech', sectionId: 'tech' },
-  { label: 'Experience', href: '#experience', sectionId: 'experience' },
-  { label: 'Projects', href: '#projects', sectionId: 'projects' },
-  { label: 'Gallery', href: '#gallery', sectionId: 'gallery' },
-  { label: 'Contact', href: '#contact', sectionId: 'contact' },
+  { label: 'home', href: '#hero', sectionId: 'hero' },
+  { label: 'about', href: '#about', sectionId: 'about' },
+  { label: 'experience & tech', href: '#experience', sectionId: 'experience' },
+  { label: 'projects', href: '#projects', sectionId: 'projects' },
+  { label: 'gallery', href: '#gallery', sectionId: 'gallery' },
+  { label: 'contact', href: '#contact', sectionId: 'contact' },
 ];
 
 export const Navbar = () => {
@@ -76,11 +75,13 @@ export const Navbar = () => {
           )}
         >
           <Link to="/" className="flex items-center gap-2">
-            <span className="font-display text-xl tracking-tight">JP</span>
+            <span className="font-mono text-sm tracking-tighter lowercase font-bold text-text-primary">
+              jhonpaul<span className="text-text-muted">.dev</span>
+            </span>
           </Link>
 
           {/* Desktop nav */}
-          <ul className="hidden lg:flex items-center gap-1">
+          <ul className="hidden lg:flex items-center gap-1 font-mono text-[11px] uppercase tracking-wider">
             {NAV_ITEMS.map((item) => {
               const isActive = onHome && activeSection === item.sectionId;
               return (
@@ -89,20 +90,14 @@ export const Navbar = () => {
                     href={onHome ? item.href : '/' + item.href}
                     onClick={(e) => handleNavClick(e, item)}
                     className={cn(
-                      'relative px-3 py-2 text-sm transition-colors rounded-full',
+                      'px-2.5 py-1.5 transition-colors rounded-md flex items-center gap-1',
                       isActive
-                        ? 'text-text-primary'
-                        : 'text-text-secondary hover:text-text-primary'
+                        ? 'text-text-primary font-semibold'
+                        : 'text-text-muted hover:text-text-primary'
                     )}
                   >
+                    {isActive && <span className="text-text-primary font-bold">→</span>}
                     {item.label}
-                    {isActive && (
-                      <motion.span
-                        layoutId="nav-active"
-                        className="absolute inset-0 -z-10 rounded-full bg-white/10"
-                        transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-                      />
-                    )}
                   </a>
                 </li>
               );
@@ -114,9 +109,9 @@ export const Navbar = () => {
               type="button"
               onClick={toggle}
               aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="h-9 w-9 inline-flex items-center justify-center rounded-full text-text-secondary hover:text-text-primary hover:bg-white/10 transition-colors"
+              className="h-8 w-8 inline-flex items-center justify-center rounded-md text-text-muted hover:text-text-primary hover:bg-white/10 transition-colors"
             >
-              {isDark ? <FiSun size={16} /> : <FiMoon size={16} />}
+              {isDark ? <FiSun size={15} /> : <FiMoon size={15} />}
             </button>
             {settings.github_url && (
               <a
@@ -124,9 +119,9 @@ export const Navbar = () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="GitHub"
-                className="hidden sm:inline-flex h-9 w-9 items-center justify-center rounded-full text-text-secondary hover:text-text-primary hover:bg-white/10 transition-colors"
+                className="hidden sm:inline-flex h-8 w-8 items-center justify-center rounded-md text-text-muted hover:text-text-primary hover:bg-white/10 transition-colors"
               >
-                <FiGithub size={16} />
+                <FiGithub size={15} />
               </a>
             )}
             {settings.linkedin_url && (
@@ -135,9 +130,9 @@ export const Navbar = () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="LinkedIn"
-                className="hidden sm:inline-flex h-9 w-9 items-center justify-center rounded-full text-text-secondary hover:text-text-primary hover:bg-white/10 transition-colors"
+                className="hidden sm:inline-flex h-8 w-8 items-center justify-center rounded-md text-text-muted hover:text-text-primary hover:bg-white/10 transition-colors"
               >
-                <FiLinkedin size={16} />
+                <FiLinkedin size={15} />
               </a>
             )}
             <button
@@ -145,7 +140,7 @@ export const Navbar = () => {
               onClick={() => setMobileOpen((v) => !v)}
               aria-label="Toggle menu"
               aria-expanded={mobileOpen}
-              className="lg:hidden h-9 w-9 inline-flex items-center justify-center rounded-full text-text-secondary hover:text-text-primary hover:bg-white/10 transition-colors"
+              className="lg:hidden h-8 w-8 inline-flex items-center justify-center rounded-md text-text-muted hover:text-text-primary hover:bg-white/10 transition-colors"
             >
               {mobileOpen ? <FiX size={18} /> : <FiMenu size={18} />}
             </button>
@@ -163,15 +158,15 @@ export const Navbar = () => {
             transition={{ duration: 0.25, ease: 'easeOut' }}
             className="fixed top-[5.5rem] inset-x-4 z-40 lg:hidden"
           >
-            <ul className="glass-navbar glass-navbar--scrolled p-4 flex flex-col">
+            <ul className="glass-navbar glass-navbar--scrolled p-4 flex flex-col font-mono text-xs uppercase tracking-wider">
               {NAV_ITEMS.map((item) => (
                 <li key={item.label}>
                   <a
                     href={onHome ? item.href : '/' + item.href}
                     onClick={(e) => handleNavClick(e, item)}
-                    className="block px-4 py-3 text-sm text-text-secondary hover:text-text-primary hover:bg-white/5 rounded-xl transition-colors"
+                    className="block px-4 py-3 text-text-muted hover:text-text-primary hover:bg-white/5 rounded-lg transition-colors"
                   >
-                    {item.label}
+                    → {item.label}
                   </a>
                 </li>
               ))}

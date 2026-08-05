@@ -8,16 +8,17 @@ interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
 export const Badge = ({ className, variant = 'default', ...props }: BadgeProps) => {
   const variants = {
     default:
-      'glass-card--subtle text-text-secondary px-3 py-1 text-xs font-medium',
+      'border border-glass-border text-text-secondary bg-white/[0.03]',
     outline:
-      'border border-glass-border text-text-secondary px-3 py-1 text-xs font-medium rounded-full',
-    solid: 'bg-text-primary text-bg-primary px-3 py-1 text-xs font-semibold rounded-full',
+      'border border-glass-border text-text-muted',
+    solid:
+      'badge-inverted',
   };
 
   return (
     <span
       className={cn(
-        'inline-flex items-center rounded-full whitespace-nowrap',
+        'inline-flex items-center rounded-full font-mono text-[10px] uppercase tracking-wider font-medium px-2.5 py-0.5 whitespace-nowrap',
         variants[variant],
         className
       )}

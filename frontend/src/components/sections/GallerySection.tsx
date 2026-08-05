@@ -6,7 +6,8 @@ import { GalleryGrid } from '@/components/sections/GalleryGrid';
 
 export const GallerySection = () => {
   const { data: gallery } = useGallery();
-  const preview = gallery.slice(0, 4);
+  const safeGallery = Array.isArray(gallery) ? gallery : [];
+  const preview = safeGallery.slice(0, 4);
 
   return (
     <section id="gallery" className="relative px-4 md:px-6 py-20 border-t border-glass-border">

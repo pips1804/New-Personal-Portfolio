@@ -12,7 +12,9 @@ import { Spinner } from '@/components/ui/Spinner';
 export const ExperienceAndTech = () => {
   const { data: experiences } = useExperiences();
   const { data: tech, isLoading: techLoading } = useTechStack();
-  const topTech = tech.slice(0, 8);
+  const safeExperiences = Array.isArray(experiences) ? experiences : [];
+  const safeTech = Array.isArray(tech) ? tech : [];
+  const topTech = safeTech.slice(0, 8);
 
   return (
     <section id="experience" className="relative px-4 md:px-6 py-20 border-t border-glass-border">
@@ -44,7 +46,7 @@ export const ExperienceAndTech = () => {
             </div>
 
             <div className="relative pl-4 border-l border-glass-border space-y-6">
-              {experiences.map((exp) => {
+              {safeExperiences.map((exp) => {
                 const period = formatDateRange(exp.start_date, exp.end_date, exp.is_current);
                 return (
                   <motion.div

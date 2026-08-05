@@ -10,24 +10,28 @@ import { Contact } from '@/components/sections/Contact';
 
 const Home = () => {
   const { data: settings } = useSettings();
+  const fullName = settings?.full_name ?? 'Developer';
+  const title = settings?.title ?? 'Full-Stack Engineer';
+  const bio = settings?.bio_short ?? undefined;
+
   const personLd = {
     '@context': 'https://schema.org',
     '@type': 'Person',
-    name: settings.full_name,
-    jobTitle: settings.title,
-    email: settings.email ?? undefined,
-    image: settings.profile_image ?? undefined,
+    name: fullName,
+    jobTitle: title,
+    email: settings?.email ?? undefined,
+    image: settings?.profile_image ?? undefined,
     sameAs: [
-      settings.github_url,
-      settings.linkedin_url,
-      settings.twitter_url,
-      settings.instagram_url,
+      settings?.github_url,
+      settings?.linkedin_url,
+      settings?.twitter_url,
+      settings?.instagram_url,
     ].filter(Boolean),
   };
 
   return (
     <>
-      <Seo description={settings.bio_short ?? undefined} />
+      <Seo description={bio} />
       <Helmet>
         <script type="application/ld+json">{JSON.stringify(personLd)}</script>
       </Helmet>

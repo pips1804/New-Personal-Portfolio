@@ -11,7 +11,7 @@ import { cn } from '@/utils/cn';
 
 export const ProjectsPreview = () => {
   const { data: projects } = useFeaturedProjects();
-  const featured = projects;
+  const featured = Array.isArray(projects) ? projects : [];
   const [selected, setSelected] = useState<Project | null>(null);
   const [viewMode, setViewMode] = useState<'stack' | 'grid'>('stack');
 

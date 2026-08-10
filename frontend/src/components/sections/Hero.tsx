@@ -86,7 +86,7 @@ export const Hero = () => {
           className="flex items-center gap-2 sm:gap-3 flex-wrap justify-center"
         >
           <span className="badge-inverted text-[9px] sm:text-[10px]">
-            ● Available for work
+            ● Building &amp; learning
           </span>
           <span className="mono-label flex items-center gap-1 text-[9px] sm:text-[10px]">
             <FiMapPin size={11} /> Philippines

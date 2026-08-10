@@ -5,7 +5,7 @@ import {
   FiCpu,
   FiBriefcase,
   FiImage,
-  FiArrowRight,
+  FiArrowUpRight,
 } from 'react-icons/fi';
 import { AdminLayout } from '@/components/admin/AdminLayout';
 import { GlassCard } from '@/components/ui/GlassCard';
@@ -30,43 +30,47 @@ const AdminDashboard = () => {
   const settings = useContentStore((s) => s.settings);
 
   const stats = [
-    { label: 'Projects', value: projects.length, icon: FiFolder, href: '/admin/projects' },
-    { label: 'Technologies', value: technologies.length, icon: FiCpu, href: '/admin/tech' },
-    { label: 'Experiences', value: experiences.length, icon: FiBriefcase, href: '/admin/experiences' },
-    { label: 'Gallery items', value: gallery.length, icon: FiImage, href: '/admin/gallery' },
+    { num: '01', label: 'Projects', value: projects.length, icon: FiFolder, href: '/admin/projects' },
+    { num: '02', label: 'Technologies', value: technologies.length, icon: FiCpu, href: '/admin/tech' },
+    { num: '03', label: 'Experiences', value: experiences.length, icon: FiBriefcase, href: '/admin/experiences' },
+    { num: '04', label: 'Gallery items', value: gallery.length, icon: FiImage, href: '/admin/gallery' },
   ];
 
   return (
     <AdminLayout title="Overview" description="At-a-glance status of your portfolio content.">
+      {/* 4 Stat Cards in Bryl-Minimal Grid */}
       <motion.div
         initial="hidden"
         animate="show"
-        variants={{ hidden: {}, show: { transition: { staggerChildren: 0.06 } } }}
+        variants={{ hidden: {}, show: { transition: { staggerChildren: 0.05 } } }}
         className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6"
       >
-        {stats.map(({ label, value, icon: Icon, href }) => (
+        {stats.map(({ num, label, value, icon: Icon, href }) => (
           <motion.div
             key={label}
             variants={{
-              hidden: { opacity: 0, y: 16 },
-              show: { opacity: 1, y: 0, transition: { duration: 0.4 } },
+              hidden: { opacity: 0, y: 12 },
+              show: { opacity: 1, y: 0, transition: { duration: 0.35 } },
             }}
           >
-            <Link to={href}>
-              <GlassCard className="p-6 flex flex-col gap-3 hover:bg-white/[0.04] transition-colors">
-                <div className="flex items-center justify-between">
-                  <div className="h-9 w-9 rounded-full glass-card--subtle flex items-center justify-center text-text-secondary">
-                    <Icon size={16} />
+            <Link to={href} className="group block">
+              <GlassCard className="p-5 flex flex-col justify-between h-full hairline-border bg-white/[0.02] hover:bg-white/[0.05] transition-all">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="font-mono text-[10px] uppercase tracking-widest text-text-muted flex items-center gap-1.5">
+                    <span>{num}</span>
+                    <span>—</span>
+                    <span>{label}</span>
                   </div>
-                  <FiArrowRight size={14} className="text-text-muted" />
+                  <div className="h-7 w-7 rounded-lg border border-glass-border flex items-center justify-center text-text-muted group-hover:text-text-primary group-hover:border-white/20 transition-all">
+                    <Icon size={14} />
+                  </div>
                 </div>
-                <div>
-                  <div className="font-display text-4xl tracking-tight">
+
+                <div className="flex items-baseline justify-between pt-2 border-t border-glass-border/50">
+                  <div className="font-mono text-3xl sm:text-4xl font-bold tracking-tight text-text-primary">
                     {value}
                   </div>
-                  <div className="text-xs uppercase tracking-wider text-text-muted">
-                    {label}
-                  </div>
+                  <FiArrowUpRight size={16} className="text-text-muted group-hover:text-text-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                 </div>
               </GlassCard>
             </Link>
@@ -74,47 +78,60 @@ const AdminDashboard = () => {
         ))}
       </motion.div>
 
+      {/* 2-Column Split: Quick Actions & System Status */}
       <div className="grid lg:grid-cols-3 gap-4">
-        <GlassCard className="p-6 lg:col-span-2">
-          <h2 className="font-heading font-semibold text-lg mb-4">Quick actions</h2>
-          <ul className="space-y-2">
-            <li>
+        {/* Quick Actions Card */}
+        <GlassCard className="p-6 lg:col-span-2 hairline-border bg-white/[0.02]">
+          <div className="font-mono text-[10px] uppercase tracking-widest text-text-muted mb-4">
+            05 — QUICK ACTIONS
+          </div>
+
+          <div className="space-y-2">
+            {[
+              { label: 'Add a new project', href: '/admin/projects' },
+              { label: 'Upload to gallery', href: '/admin/gallery' },
+              { label: 'Update site settings', href: '/admin/settings' },
+            ].map(({ label, href }) => (
               <Link
-                to="/admin/projects"
-                className="flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-white/5 transition-colors"
+                key={label}
+                to={href}
+                className="group flex items-center justify-between px-4 py-3 rounded-xl border border-glass-border bg-white/5 hover:bg-white/10 transition-all"
               >
-                <span className="text-sm">Add a new project</span>
-                <FiArrowRight size={14} className="text-text-muted" />
+                <span className="font-body text-xs sm:text-sm font-medium text-text-primary">
+                  {label}
+                </span>
+                <span className="font-mono text-xs text-text-muted group-hover:text-text-primary transition-colors flex items-center gap-1">
+                  Manage <FiArrowUpRight size={13} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                </span>
               </Link>
-            </li>
-            <li>
-              <Link
-                to="/admin/gallery"
-                className="flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-white/5 transition-colors"
-              >
-                <span className="text-sm">Upload to gallery</span>
-                <FiArrowRight size={14} className="text-text-muted" />
-              </Link>
-            </li>
-            <li>
-              <Link
-                to="/admin/settings"
-                className="flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-white/5 transition-colors"
-              >
-                <span className="text-sm">Update site settings</span>
-                <FiArrowRight size={14} className="text-text-muted" />
-              </Link>
-            </li>
-          </ul>
+            ))}
+          </div>
         </GlassCard>
-        <GlassCard className="p-6">
-          <h2 className="font-heading font-semibold text-lg mb-4">Last updated</h2>
-          <p className="text-2xl font-display">
-            {formatMonthYear(settings.updated_at)}
-          </p>
-          <p className="text-xs text-text-muted mt-1">
-            Settings last touched.
-          </p>
+
+        {/* System Status & Last Touched */}
+        <GlassCard className="p-6 hairline-border bg-white/[0.02] flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between mb-4">
+              <div className="font-mono text-[10px] uppercase tracking-widest text-text-muted">
+                06 — SYSTEM STATUS
+              </div>
+              <span className="flex h-2 w-2 relative">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+              </span>
+            </div>
+
+            <p className="font-mono text-2xl font-bold tracking-tight text-text-primary mt-2">
+              {formatMonthYear(settings.updated_at)}
+            </p>
+            <p className="text-xs text-text-muted mt-1 font-mono">
+              Site configuration active
+            </p>
+          </div>
+
+          <div className="pt-4 border-t border-glass-border/50 text-[11px] font-mono text-text-muted">
+            Status: <span className="text-text-primary font-semibold">Online & Synchronized</span>
+          </div>
         </GlassCard>
       </div>
     </AdminLayout>

@@ -18,15 +18,23 @@ export const AdminNavList = ({ onNavigate, className }: Props) => {
           onClick={onNavigate}
           className={({ isActive }) =>
             cn(
-              'flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-colors',
+              'flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-mono transition-all',
               isActive
-                ? 'bg-white/10 text-text-primary'
-                : 'text-text-secondary hover:text-text-primary hover:bg-white/5'
+                ? 'bg-white/10 text-text-primary border border-glass-border font-semibold shadow-sm'
+                : 'text-text-muted hover:text-text-primary hover:bg-white/5'
             )
           }
         >
-          <Icon size={16} aria-hidden />
-          <span>{label}</span>
+          {({ isActive }) => (
+            <>
+              {isActive ? (
+                <span className="text-text-primary font-bold text-xs">→</span>
+              ) : (
+                <Icon size={14} className="shrink-0 opacity-60" />
+              )}
+              <span className="capitalize">{label}</span>
+            </>
+          )}
         </NavLink>
       ))}
     </nav>

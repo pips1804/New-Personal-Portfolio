@@ -36,7 +36,7 @@ export const AdminLayout = ({ children, title, description, htmlTitle }: Props) 
             description={description}
             onMenuOpen={openMobileNav}
           />
-          <main className="themed-scrollbar flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain pb-6 pt-1">
+          <main className="themed-scrollbar flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain pb-6 pt-5 sm:pt-6">
             <AnimatePresence mode="wait">
               <motion.div
                 key={title}

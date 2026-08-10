@@ -16,7 +16,7 @@ export const ProjectCard = ({ project, onOpen }: Props) => {
       transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
       className="group h-full w-full"
     >
-      <GlassCard className="p-3.5 sm:p-5 hairline-border flex flex-col justify-between min-h-[250px] sm:min-h-[290px] aspect-auto sm:aspect-[16/10] w-full rounded-2xl relative overflow-hidden bg-neutral-50 dark:bg-black/80 shadow-md">
+      <GlassCard className="p-3 sm:p-4 hairline-border flex flex-col justify-between min-h-[215px] sm:min-h-[245px] aspect-auto sm:aspect-[16/9.5] w-full rounded-xl sm:rounded-2xl relative overflow-hidden bg-neutral-50 dark:bg-black/80 shadow-md">
         {/* Faded Cover Image Background */}
         {project.cover_image ? (
           <div className="absolute inset-0 z-0 overflow-hidden">
@@ -33,28 +33,28 @@ export const ProjectCard = ({ project, onOpen }: Props) => {
         )}
 
         {/* Foreground Content */}
-        <div className="relative z-10 flex flex-col justify-between h-full space-y-2">
+        <div className="relative z-10 flex flex-col justify-between h-full space-y-1.5">
           {/* Top Tag Badges Row */}
           <div className="flex flex-wrap items-center gap-1 sm:gap-1.5">
             {project.is_featured && (
-              <span className="badge-inverted font-mono text-[8px] sm:text-[9px] py-0.5 sm:py-1 px-2 sm:px-2.5 shadow-2xs inline-flex items-center gap-1">
-                <FiStar size={10} className="fill-current" />
+              <span className="badge-inverted font-mono text-[8px] sm:text-[9px] py-0.5 px-2 shadow-2xs inline-flex items-center gap-1">
+                <FiStar size={9} className="fill-current" />
               </span>
             )}
             {project.tech_tags.slice(0, 2).map((tag) => (
               <span
                 key={tag}
-                className="mono-label text-[8px] sm:text-[9px] py-0.5 px-2 sm:px-2.5 rounded-full border border-neutral-400 dark:border-white/20 text-neutral-950 dark:text-white bg-neutral-200/90 dark:bg-black/50 font-bold shadow-2xs truncate max-w-[130px]"
+                className="mono-label text-[8px] sm:text-[9px] py-0.5 px-2 rounded-full border border-neutral-400 dark:border-white/20 text-neutral-950 dark:text-white bg-neutral-200/90 dark:bg-black/50 font-bold shadow-2xs truncate max-w-[120px]"
               >
                 {tag}
               </span>
             ))}
           </div>
 
-          {/* Center Info: App Icon + Title + Description */}
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-2.5 sm:gap-3">
-              <div className="h-9 w-9 sm:h-11 sm:w-11 rounded-xl overflow-hidden shrink-0 border border-neutral-300 dark:border-white/20 bg-white dark:bg-black/60 flex items-center justify-center shadow-md">
+          {/* Center Info: App Icon + Title + Shorter Description */}
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 sm:gap-2.5">
+              <div className="h-8 w-8 sm:h-9 sm:w-9 rounded-lg overflow-hidden shrink-0 border border-neutral-300 dark:border-white/20 bg-white dark:bg-black/60 flex items-center justify-center shadow-sm">
                 {project.cover_image ? (
                   <img
                     src={project.cover_image}
@@ -63,32 +63,32 @@ export const ProjectCard = ({ project, onOpen }: Props) => {
                     className="h-full w-full object-cover"
                   />
                 ) : (
-                  <span className="font-mono text-base sm:text-lg font-bold text-neutral-950 dark:text-white">
+                  <span className="font-mono text-sm sm:text-base font-bold text-neutral-950 dark:text-white">
                     {project.title.charAt(0)}
                   </span>
                 )}
               </div>
-              <h3 className="font-display text-sm sm:text-lg font-extrabold tracking-tight text-neutral-950 dark:text-white leading-tight line-clamp-1">
+              <h3 className="font-display text-xs sm:text-base font-extrabold tracking-tight text-neutral-950 dark:text-white leading-tight line-clamp-1">
                 {project.title}
               </h3>
             </div>
 
-            <p className="text-[11px] sm:text-xs text-neutral-800 dark:text-white/80 leading-relaxed font-body font-medium line-clamp-2">
-              {truncate(project.description, 95)}
+            <p className="text-[10px] sm:text-xs text-neutral-800 dark:text-white/80 leading-snug font-body font-medium line-clamp-2">
+              {truncate(project.description, 65)}
             </p>
           </div>
 
-          {/* Action Buttons Row — 100% visible, no clipping on small screens */}
-          <div className="flex items-center justify-between gap-1.5 pt-2 border-t border-neutral-300 dark:border-white/15 shrink-0">
+          {/* Compact Action Buttons Row */}
+          <div className="flex items-center justify-between gap-1.5 pt-1.5 border-t border-neutral-300 dark:border-white/15 shrink-0">
             <div className="flex items-center gap-1.5">
               {project.live_url && (
                 <a
                   href={project.live_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mono-label border border-neutral-400 dark:border-white/25 hover:bg-neutral-950 hover:text-white dark:hover:bg-white dark:hover:text-black text-neutral-950 dark:text-white transition-all flex items-center gap-1 py-0.5 sm:py-1 px-2 sm:px-2.5 text-[8px] sm:text-[9px] rounded-full bg-neutral-200/90 dark:bg-black/50 font-bold shadow-2xs whitespace-nowrap"
+                  className="mono-label border border-neutral-400 dark:border-white/25 hover:bg-neutral-950 hover:text-white dark:hover:bg-white dark:hover:text-black text-neutral-950 dark:text-white transition-all flex items-center gap-1 py-0.5 px-2 text-[8px] sm:text-[9px] rounded-full bg-neutral-200/90 dark:bg-black/50 font-bold shadow-2xs whitespace-nowrap"
                 >
-                  <FiExternalLink size={9} /> Live ↗
+                  <FiExternalLink size={8} /> Live ↗
                 </a>
               )}
               {project.github_url && (
@@ -96,9 +96,9 @@ export const ProjectCard = ({ project, onOpen }: Props) => {
                   href={project.github_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mono-label border border-neutral-400 dark:border-white/25 hover:bg-neutral-950 hover:text-white dark:hover:bg-white dark:hover:text-black text-neutral-950 dark:text-white transition-all flex items-center gap-1 py-0.5 sm:py-1 px-2 sm:px-2.5 text-[8px] sm:text-[9px] rounded-full bg-neutral-200/90 dark:bg-black/50 font-bold shadow-2xs whitespace-nowrap"
+                  className="mono-label border border-neutral-400 dark:border-white/25 hover:bg-neutral-950 hover:text-white dark:hover:bg-white dark:hover:text-black text-neutral-950 dark:text-white transition-all flex items-center gap-1 py-0.5 px-2 text-[8px] sm:text-[9px] rounded-full bg-neutral-200/90 dark:bg-black/50 font-bold shadow-2xs whitespace-nowrap"
                 >
-                  <FiGithub size={9} /> Source ↗
+                  <FiGithub size={8} /> Source ↗
                 </a>
               )}
             </div>
@@ -106,9 +106,9 @@ export const ProjectCard = ({ project, onOpen }: Props) => {
             <button
               type="button"
               onClick={() => onOpen?.(project)}
-              className="mono-label text-[8px] sm:text-[9px] text-neutral-950 hover:text-neutral-600 dark:text-white/80 dark:hover:text-white transition-colors inline-flex items-center gap-0.5 sm:gap-1 cursor-pointer font-bold shrink-0"
+              className="mono-label text-[8px] sm:text-[9px] text-neutral-950 hover:text-neutral-600 dark:text-white/80 dark:hover:text-white transition-colors inline-flex items-center gap-0.5 cursor-pointer font-bold shrink-0"
             >
-              details <FiArrowRight size={9} />
+              details <FiArrowRight size={8} />
             </button>
           </div>
         </div>

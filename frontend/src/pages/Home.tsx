@@ -6,6 +6,7 @@ import { About } from '@/components/sections/About';
 import { ExperienceAndTech } from '@/components/sections/ExperienceAndTech';
 import { ProjectsPreview } from '@/components/sections/ProjectsPreview';
 import { GallerySection } from '@/components/sections/GallerySection';
+import { GithubSection } from '@/components/sections/GithubSection';
 import { Contact } from '@/components/sections/Contact';
 
 const Home = () => {
@@ -41,6 +42,7 @@ const Home = () => {
       <ExperienceAndTech />
       <ProjectsPreview />
       <GallerySection />
+      <GithubSection />
       <Contact />
     </>
   );

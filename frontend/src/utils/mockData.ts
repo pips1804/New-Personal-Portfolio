@@ -44,21 +44,20 @@ export const emptySettings: SiteSettings = {
 };
 
 export const mockTech: Technology[] = [
-  { id: 't1', name: 'HTML', category: 'frontend', icon_url: null, proficiency: 5, order_index: 1, created_at: now, updated_at: now },
-  { id: 't2', name: 'CSS', category: 'frontend', icon_url: null, proficiency: 5, order_index: 2, created_at: now, updated_at: now },
-  { id: 't3', name: 'Bootstrap', category: 'frontend', icon_url: null, proficiency: 4, order_index: 3, created_at: now, updated_at: now },
-  { id: 't4', name: 'Tailwind CSS', category: 'frontend', icon_url: null, proficiency: 5, order_index: 4, created_at: now, updated_at: now },
-  { id: 't5', name: 'JavaScript', category: 'frontend', icon_url: null, proficiency: 5, order_index: 5, created_at: now, updated_at: now },
-  { id: 't6', name: 'Vue.js', category: 'frontend', icon_url: null, proficiency: 4, order_index: 6, created_at: now, updated_at: now },
-  { id: 't7', name: 'React', category: 'frontend', icon_url: null, proficiency: 4, order_index: 7, created_at: now, updated_at: now },
-  { id: 't8', name: 'Python', category: 'backend', icon_url: null, proficiency: 4, order_index: 8, created_at: now, updated_at: now },
-  { id: 't9', name: 'C#', category: 'backend', icon_url: null, proficiency: 3, order_index: 9, created_at: now, updated_at: now },
-  { id: 't10', name: 'PHP', category: 'backend', icon_url: null, proficiency: 3, order_index: 10, created_at: now, updated_at: now },
-  { id: 't11', name: 'MySQL', category: 'database', icon_url: null, proficiency: 4, order_index: 11, created_at: now, updated_at: now },
-  { id: 't12', name: 'SQLite', category: 'database', icon_url: null, proficiency: 3, order_index: 12, created_at: now, updated_at: now },
-  { id: 't13', name: 'Firebase', category: 'database', icon_url: null, proficiency: 4, order_index: 13, created_at: now, updated_at: now },
-  { id: 't14', name: 'Git', category: 'tools', icon_url: null, proficiency: 4, order_index: 14, created_at: now, updated_at: now },
-  { id: 't15', name: 'Unity', category: 'tools', icon_url: null, proficiency: 3, order_index: 15, created_at: now, updated_at: now },
+  { id: 't1', name: 'React', category: 'frontend', icon_url: null, is_featured: true, order_index: 1, created_at: now, updated_at: now },
+  { id: 't2', name: 'JavaScript', category: 'frontend', icon_url: null, is_featured: true, order_index: 2, created_at: now, updated_at: now },
+  { id: 't3', name: 'Tailwind CSS', category: 'frontend', icon_url: null, is_featured: true, order_index: 3, created_at: now, updated_at: now },
+  { id: 't4', name: 'HTML & CSS', category: 'frontend', icon_url: null, is_featured: true, order_index: 4, created_at: now, updated_at: now },
+  { id: 't5', name: 'Vue.js', category: 'frontend', icon_url: null, is_featured: false, order_index: 5, created_at: now, updated_at: now },
+  { id: 't6', name: 'Bootstrap', category: 'frontend', icon_url: null, is_featured: false, order_index: 6, created_at: now, updated_at: now },
+  { id: 't7', name: 'Python', category: 'backend', icon_url: null, is_featured: true, order_index: 7, created_at: now, updated_at: now },
+  { id: 't8', name: 'PHP', category: 'backend', icon_url: null, is_featured: false, order_index: 8, created_at: now, updated_at: now },
+  { id: 't9', name: 'C#', category: 'backend', icon_url: null, is_featured: false, order_index: 9, created_at: now, updated_at: now },
+  { id: 't10', name: 'MySQL', category: 'database', icon_url: null, is_featured: true, order_index: 10, created_at: now, updated_at: now },
+  { id: 't11', name: 'Firebase', category: 'database', icon_url: null, is_featured: true, order_index: 11, created_at: now, updated_at: now },
+  { id: 't12', name: 'SQLite', category: 'database', icon_url: null, is_featured: false, order_index: 12, created_at: now, updated_at: now },
+  { id: 't13', name: 'Git', category: 'tools', icon_url: null, is_featured: true, order_index: 13, created_at: now, updated_at: now },
+  { id: 't14', name: 'Unity', category: 'tools', icon_url: null, is_featured: false, order_index: 14, created_at: now, updated_at: now },
 ];
 
 export const mockExperiences: Experience[] = [

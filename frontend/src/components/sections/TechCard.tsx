@@ -1,5 +1,4 @@
 import { motion } from 'framer-motion';
-import { GlassCard } from '@/components/ui/GlassCard';
 import type { Technology } from '@shared/types/tech';
 
 interface Props {
@@ -11,15 +10,11 @@ export const TechCard = ({ tech }: Props) => {
     <motion.div
       whileHover={{ y: -2 }}
       transition={{ duration: 0.2, ease: 'easeOut' }}
+      className="inline-block"
     >
-      <GlassCard className="px-3.5 py-3 flex flex-col justify-center gap-1 hairline-border rounded-xl">
-        <div className="font-body font-semibold text-xs sm:text-sm text-text-primary">
-          {tech.name}
-        </div>
-        <div className="mono-label text-[9px] text-text-muted">
-          {tech.category}
-        </div>
-      </GlassCard>
+      <div className="px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl border border-glass-border bg-white/5 hover:bg-white/10 hover:border-white/30 transition-all font-mono text-xs sm:text-sm font-medium text-text-primary backdrop-blur-md shadow-sm">
+        {tech.name}
+      </div>
     </motion.div>
   );
 };

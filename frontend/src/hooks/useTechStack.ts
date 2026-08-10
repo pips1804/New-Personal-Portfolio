@@ -1,15 +1,28 @@
-import { useMemo } from 'react';
-import { useRemoteData } from './useRemoteData';
+import { useEffect } from 'react';
+import { useContentStore } from '@/store/contentStore';
 import { techService } from '@/services/techService';
-import { mockTech } from '@/utils/mockData';
-import type { Technology } from '@shared/types/tech';
 
 export const useTechStack = () => {
-  const fetcher = useMemo(() => () => techService.list(), []);
-  return useRemoteData<Technology[]>({
-    fetcher,
-    fallback: mockTech,
-    fallbackOnEmpty: true,
-    cacheKey: 'tech:list',
-  });
+  const storeTechs = useContentStore((s) => s.technologies);
+  const setTechs = useContentStore((s) => s.setTechnologies);
+
+  useEffect(() => {
+    let cancelled = false;
+    techService
+      .list()
+      .then((data) => {
+        if (!cancelled && Array.isArray(data) && data.length > 0) {
+          setTechs(data);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [setTechs]);
+
+  return {
+    data: storeTechs,
+    isLoading: false,
+  };
 };

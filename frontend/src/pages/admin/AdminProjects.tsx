@@ -4,6 +4,7 @@ import { FiEdit2, FiPlus, FiStar, FiTrash2 } from 'react-icons/fi';
 import { AdminLayout } from '@/components/admin/AdminLayout';
 import { DataTable, type Column } from '@/components/admin/DataTable';
 import { Modal } from '@/components/ui/Modal';
+import { ConfirmModal } from '@/components/ui/ConfirmModal';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { ProjectForm, type ProjectInput } from '@/components/admin/ProjectForm';
@@ -85,21 +86,40 @@ const AdminProjects = () => {
     }
   };
 
-  const handleDelete = async (project: Project) => {
-    if (!confirm(`Delete "${project.title}"?`)) return;
-    if (!isUuid(project.id)) {
-      remove(project.id);
-      toast.success('Project removed');
-      return;
-    }
-    try {
-      await projectService.remove(project.id);
-      remove(project.id);
-      toast.success('Project deleted');
-    } catch (err) {
-      const message = err instanceof Error ? err.message : 'Delete failed';
-      toast.error(message);
-    }
+  // Confirm Modal state
+  const [confirmModal, setConfirmModal] = useState<{
+    isOpen: boolean;
+    title: string;
+    message: string;
+    onConfirm: () => Promise<void> | void;
+  }>({
+    isOpen: false,
+    title: '',
+    message: '',
+    onConfirm: () => {},
+  });
+
+  const requestDelete = (project: Project) => {
+    setConfirmModal({
+      isOpen: true,
+      title: 'Delete Project',
+      message: `Are you sure you want to delete "${project.title}"? This action cannot be undone.`,
+      onConfirm: async () => {
+        if (!isUuid(project.id)) {
+          remove(project.id);
+          toast.success('Project removed');
+          return;
+        }
+        try {
+          await projectService.remove(project.id);
+          remove(project.id);
+          toast.success('Project deleted');
+        } catch (err) {
+          const message = err instanceof Error ? err.message : 'Delete failed';
+          toast.error(message);
+        }
+      },
+    });
   };
 
   const toggleFeatured = async (project: Project) => {
@@ -173,7 +193,7 @@ const AdminProjects = () => {
           </button>
           <button
             type="button"
-            onClick={() => handleDelete(p)}
+            onClick={() => requestDelete(p)}
             aria-label="Delete"
             className="h-8 w-8 rounded-full hover:bg-red-500/15 inline-flex items-center justify-center text-text-secondary hover:text-red-400"
           >
@@ -213,6 +233,13 @@ const AdminProjects = () => {
           submitLabel={editing ? 'Save changes' : 'Create project'}
         />
       </Modal>
+      <ConfirmModal
+        isOpen={confirmModal.isOpen}
+        onClose={() => setConfirmModal((prev) => ({ ...prev, isOpen: false }))}
+        onConfirm={confirmModal.onConfirm}
+        title={confirmModal.title}
+        message={confirmModal.message}
+      />
     </AdminLayout>
   );
 };

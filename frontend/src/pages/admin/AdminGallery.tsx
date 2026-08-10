@@ -1,10 +1,11 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import { AdminLayout } from '@/components/admin/AdminLayout';
 import { GalleryUploader } from '@/components/admin/GalleryUploader';
 import { AdminGalleryCard } from '@/components/admin/AdminGalleryCard';
 import { SortableGalleryGrid } from '@/components/admin/SortableGalleryGrid';
 import { GlassCard } from '@/components/ui/GlassCard';
+import { ConfirmModal } from '@/components/ui/ConfirmModal';
 import { useContentStore } from '@/store/contentStore';
 import { galleryService } from '@/services/galleryService';
 import { isUuid } from '@/utils/isUuid';
@@ -16,6 +17,19 @@ const AdminGallery = () => {
   const setGallery = useContentStore((s) => s.setGallery);
   const addImage = useContentStore((s) => s.addGalleryImage);
   const remove = useContentStore((s) => s.removeGalleryImage);
+
+  // Confirm Modal state
+  const [confirmModal, setConfirmModal] = useState<{
+    isOpen: boolean;
+    title: string;
+    message: string;
+    onConfirm: () => Promise<void> | void;
+  }>({
+    isOpen: false,
+    title: '',
+    message: '',
+    onConfirm: () => {},
+  });
 
   useEffect(() => {
     let cancelled = false;
@@ -49,20 +63,26 @@ const AdminGallery = () => {
     }
   };
 
-  const handleDelete = async (id: string) => {
-    if (!confirm('Delete this image?')) return;
-    if (!isUuid(id)) {
-      remove(id);
-      toast.success('Deleted');
-      return;
-    }
-    try {
-      await galleryService.remove(id);
-      remove(id);
-      toast.success('Deleted');
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Delete failed');
-    }
+  const requestDelete = (id: string) => {
+    setConfirmModal({
+      isOpen: true,
+      title: 'Delete Image',
+      message: 'Are you sure you want to delete this image? This action cannot be undone.',
+      onConfirm: async () => {
+        if (!isUuid(id)) {
+          remove(id);
+          toast.success('Deleted');
+          return;
+        }
+        try {
+          await galleryService.remove(id);
+          remove(id);
+          toast.success('Deleted');
+        } catch (err) {
+          toast.error(err instanceof Error ? err.message : 'Delete failed');
+        }
+      },
+    });
   };
 
   return (
@@ -87,11 +107,19 @@ const AdminGallery = () => {
             items={sortedGallery}
             onReorder={handleReorder}
             renderItem={(img) => (
-              <AdminGalleryCard image={img} onDelete={handleDelete} />
+              <AdminGalleryCard image={img} onDelete={requestDelete} />
             )}
           />
         )}
       </div>
+
+      <ConfirmModal
+        isOpen={confirmModal.isOpen}
+        onClose={() => setConfirmModal((prev) => ({ ...prev, isOpen: false }))}
+        onConfirm={confirmModal.onConfirm}
+        title={confirmModal.title}
+        message={confirmModal.message}
+      />
     </AdminLayout>
   );
 };

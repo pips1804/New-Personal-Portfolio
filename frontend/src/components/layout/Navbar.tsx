@@ -1,11 +1,18 @@
-import { useState, useEffect } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
-import { FiGithub, FiLinkedin, FiMoon, FiSun, FiMenu, FiX } from 'react-icons/fi';
-import { useTheme } from '@/hooks/useTheme';
-import { useSettings } from '@/hooks/useSettings';
-import { useScrollSpy, useScrollPosition } from '@/hooks/useScrollSpy';
-import { cn } from '@/utils/cn';
+import { useState, useEffect } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  FiGithub,
+  FiLinkedin,
+  FiMoon,
+  FiSun,
+  FiMenu,
+  FiX,
+} from "react-icons/fi";
+import { useTheme } from "@/hooks/useTheme";
+import { useSettings } from "@/hooks/useSettings";
+import { useScrollSpy, useScrollPosition } from "@/hooks/useScrollSpy";
+import { cn } from "@/utils/cn";
 
 interface NavItem {
   label: string;
@@ -14,12 +21,13 @@ interface NavItem {
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { label: 'home', href: '#hero', sectionId: 'hero' },
-  { label: 'about', href: '#about', sectionId: 'about' },
-  { label: 'experience & tech', href: '#experience', sectionId: 'experience' },
-  { label: 'projects', href: '#projects', sectionId: 'projects' },
-  { label: 'gallery', href: '#gallery', sectionId: 'gallery' },
-  { label: 'contact', href: '#contact', sectionId: 'contact' },
+  { label: "home", href: "#hero", sectionId: "hero" },
+  { label: "about", href: "#about", sectionId: "about" },
+  { label: "experience & tech", href: "#experience", sectionId: "experience" },
+  { label: "projects", href: "#projects", sectionId: "projects" },
+  { label: "gallery", href: "#gallery", sectionId: "gallery" },
+  { label: "github", href: "#github", sectionId: "github" },
+  { label: "contact", href: "#contact", sectionId: "contact" },
 ];
 
 export const Navbar = () => {
@@ -30,10 +38,10 @@ export const Navbar = () => {
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const onHome = location.pathname === '/';
+  const onHome = location.pathname === "/";
   const activeSection = useScrollSpy(
     onHome ? NAV_ITEMS.map((n) => n.sectionId!).filter(Boolean) : [],
-    100
+    100,
   );
 
   useEffect(() => {
@@ -43,15 +51,15 @@ export const Navbar = () => {
   const handleNavClick = (e: React.MouseEvent, item: NavItem) => {
     if (!onHome) {
       e.preventDefault();
-      navigate('/' + item.href);
+      navigate("/" + item.href);
       return;
     }
     if (item.sectionId) {
       e.preventDefault();
       const el = document.getElementById(item.sectionId);
       if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        history.replaceState(null, '', item.href);
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+        history.replaceState(null, "", item.href);
       }
     }
   };
@@ -61,17 +69,17 @@ export const Navbar = () => {
       <motion.header
         initial={{ y: -20, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.5, ease: 'easeOut' }}
+        transition={{ duration: 0.5, ease: "easeOut" }}
         className={cn(
-          'fixed top-4 inset-x-0 z-40 mx-auto px-4 md:px-6',
-          'max-w-6xl transition-all duration-300'
+          "fixed top-4 inset-x-0 z-40 mx-auto px-4 md:px-6",
+          "max-w-6xl transition-all duration-300",
         )}
       >
         <nav
           className={cn(
-            'glass-navbar flex items-center justify-between gap-4',
-            scrolled && 'glass-navbar--scrolled',
-            scrolled ? 'h-14 px-4' : 'h-16 px-6'
+            "glass-navbar flex items-center justify-between gap-4",
+            scrolled && "glass-navbar--scrolled",
+            scrolled ? "h-14 px-4" : "h-16 px-6",
           )}
         >
           <Link to="/" className="flex items-center gap-2">
@@ -87,16 +95,18 @@ export const Navbar = () => {
               return (
                 <li key={item.label}>
                   <a
-                    href={onHome ? item.href : '/' + item.href}
+                    href={onHome ? item.href : "/" + item.href}
                     onClick={(e) => handleNavClick(e, item)}
                     className={cn(
-                      'px-2.5 py-1.5 transition-colors rounded-md flex items-center gap-1',
+                      "px-2.5 py-1.5 transition-colors rounded-md flex items-center gap-1",
                       isActive
-                        ? 'text-text-primary font-semibold'
-                        : 'text-text-muted hover:text-text-primary'
+                        ? "text-text-primary font-semibold"
+                        : "text-text-muted hover:text-text-primary",
                     )}
                   >
-                    {isActive && <span className="text-text-primary font-bold">→</span>}
+                    {isActive && (
+                      <span className="text-text-primary font-bold">→</span>
+                    )}
                     {item.label}
                   </a>
                 </li>
@@ -108,7 +118,9 @@ export const Navbar = () => {
             <button
               type="button"
               onClick={toggle}
-              aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+              aria-label={
+                isDark ? "Switch to light mode" : "Switch to dark mode"
+              }
               className="h-8 w-8 inline-flex items-center justify-center rounded-md text-text-muted hover:text-text-primary hover:bg-white/10 transition-colors"
             >
               {isDark ? <FiSun size={15} /> : <FiMoon size={15} />}
@@ -155,14 +167,14 @@ export const Navbar = () => {
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.25, ease: 'easeOut' }}
+            transition={{ duration: 0.25, ease: "easeOut" }}
             className="fixed top-[5.5rem] inset-x-4 z-40 lg:hidden"
           >
             <ul className="glass-navbar glass-navbar--scrolled p-4 flex flex-col font-mono text-xs uppercase tracking-wider">
               {NAV_ITEMS.map((item) => (
                 <li key={item.label}>
                   <a
-                    href={onHome ? item.href : '/' + item.href}
+                    href={onHome ? item.href : "/" + item.href}
                     onClick={(e) => handleNavClick(e, item)}
                     className="block px-4 py-3 text-text-muted hover:text-text-primary hover:bg-white/5 rounded-lg transition-colors"
                   >

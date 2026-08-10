@@ -56,29 +56,34 @@ export const ExperienceSection = () => {
                   >
                     <div className={cn(onLeft ? 'md:order-1' : 'md:order-2', 'md:pr-4 md:pl-4', onLeft ? 'md:text-right' : '')}>
                       <GlassCard className="p-5 inline-block w-full text-left hairline-border">
-                        <div className="flex items-center justify-between gap-3 flex-wrap mb-2">
-                          <h3 className="font-heading font-semibold text-base sm:text-lg text-text-primary">
+                        <div className="flex items-start justify-between gap-2 mb-2">
+                          <h3 className="font-heading font-semibold text-sm sm:text-lg text-text-primary leading-tight">
                             {exp.role}
                           </h3>
-                          {exp.is_current && <Badge variant="solid">Current</Badge>}
+                          {exp.is_current && <Badge variant="solid" className="shrink-0 text-[9px] sm:text-xs">Current</Badge>}
                         </div>
-                        <div className="flex items-center gap-2 text-text-secondary text-xs sm:text-sm mb-2">
-                          <span className="font-medium text-text-primary">{exp.company}</span>
-                          {exp.company_url && (
-                            <a
-                              href={exp.company_url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              aria-label={`Open ${exp.company} website`}
-                              className="text-text-muted hover:text-text-primary transition-colors"
-                            >
-                              <FiExternalLink size={12} />
-                            </a>
+
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-2 text-xs sm:text-sm text-text-secondary mb-2">
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <span className="font-medium text-text-primary break-words">{exp.company}</span>
+                            {exp.company_url && (
+                              <a
+                                href={exp.company_url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label={`Open ${exp.company} website`}
+                                className="text-text-muted hover:text-text-primary transition-colors shrink-0"
+                              >
+                                <FiExternalLink size={12} />
+                              </a>
+                            )}
+                          </div>
+                          {period && (
+                            <span className="mono-label text-[9px] sm:text-[10px] text-text-muted shrink-0">
+                              <span className="hidden sm:inline">· </span>{period}
+                            </span>
                           )}
                         </div>
-                        {period && (
-                          <div className="mono-label text-[10px] text-text-muted mb-3">{period}</div>
-                        )}
                         {exp.description && (
                           <p className="text-xs sm:text-sm text-text-secondary mb-3 leading-relaxed font-body">
                             {exp.description}

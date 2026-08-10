@@ -4,6 +4,7 @@ import { FiEdit2, FiPlus, FiTrash2 } from 'react-icons/fi';
 import { AdminLayout } from '@/components/admin/AdminLayout';
 import { DataTable, type Column } from '@/components/admin/DataTable';
 import { Modal } from '@/components/ui/Modal';
+import { ConfirmModal } from '@/components/ui/ConfirmModal';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import {
@@ -27,6 +28,19 @@ const AdminExperiences = () => {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Experience | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+
+  // Confirm Modal state
+  const [confirmModal, setConfirmModal] = useState<{
+    isOpen: boolean;
+    title: string;
+    message: string;
+    onConfirm: () => Promise<void> | void;
+  }>({
+    isOpen: false,
+    title: '',
+    message: '',
+    onConfirm: () => {},
+  });
 
   useEffect(() => {
     let cancelled = false;
@@ -76,20 +90,26 @@ const AdminExperiences = () => {
     }
   };
 
-  const onDelete = async (e: Experience) => {
-    if (!confirm(`Delete ${e.role} at ${e.company}?`)) return;
-    if (!isUuid(e.id)) {
-      remove(e.id);
-      toast.success('Removed');
-      return;
-    }
-    try {
-      await experienceService.remove(e.id);
-      remove(e.id);
-      toast.success('Deleted');
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Delete failed');
-    }
+  const requestDelete = (e: Experience) => {
+    setConfirmModal({
+      isOpen: true,
+      title: 'Delete Experience',
+      message: `Are you sure you want to delete "${e.role} at ${e.company}"? This action cannot be undone.`,
+      onConfirm: async () => {
+        if (!isUuid(e.id)) {
+          remove(e.id);
+          toast.success('Removed');
+          return;
+        }
+        try {
+          await experienceService.remove(e.id);
+          remove(e.id);
+          toast.success('Deleted');
+        } catch (err) {
+          toast.error(err instanceof Error ? err.message : 'Delete failed');
+        }
+      },
+    });
   };
 
   const columns: Column<Experience>[] = [
@@ -140,7 +160,7 @@ const AdminExperiences = () => {
           </button>
           <button
             type="button"
-            onClick={() => onDelete(e)}
+            onClick={() => requestDelete(e)}
             aria-label="Delete"
             className="h-8 w-8 rounded-full hover:bg-red-500/15 inline-flex items-center justify-center text-text-secondary hover:text-red-400"
           >
@@ -179,6 +199,14 @@ const AdminExperiences = () => {
           onCancel={() => setOpen(false)}
         />
       </Modal>
+
+      <ConfirmModal
+        isOpen={confirmModal.isOpen}
+        onClose={() => setConfirmModal((prev) => ({ ...prev, isOpen: false }))}
+        onConfirm={confirmModal.onConfirm}
+        title={confirmModal.title}
+        message={confirmModal.message}
+      />
     </AdminLayout>
   );
 };

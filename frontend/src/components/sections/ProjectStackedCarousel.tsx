@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { motion, type PanInfo } from 'framer-motion';
 import { FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 import type { Project } from '@shared/types/project';
 import { ProjectCard } from './ProjectCard';
@@ -28,10 +28,19 @@ export const ProjectStackedCarousel = ({
   const nextCard = () => setActive((prev) => (prev + 1) % projects.length);
   const prevCard = () => setActive((prev) => (prev - 1 + projects.length) % projects.length);
 
+  const handleDragEnd = (_: unknown, info: PanInfo) => {
+    const threshold = 40;
+    if (info.offset.x < -threshold) {
+      nextCard();
+    } else if (info.offset.x > threshold) {
+      prevCard();
+    }
+  };
+
   return (
     <div className="relative w-full max-w-4xl mx-auto flex flex-col items-center py-4 sm:py-8 overflow-hidden px-2 sm:px-4">
-      {/* 3D Stacked Cards Container */}
-      <div className="relative w-full max-w-md h-[310px] sm:h-[380px] flex items-center justify-center overflow-visible my-2 sm:my-4">
+      {/* 3D Stacked Cards Container with Touch Swipe Gesture */}
+      <div className="relative w-full max-w-md h-[270px] sm:h-[310px] flex items-center justify-center overflow-visible my-2 sm:my-3">
         {projects.map((project, index) => {
           let offset = index - active;
           if (offset < -Math.floor(projects.length / 2)) {
@@ -89,8 +98,12 @@ export const ProjectStackedCarousel = ({
                 duration: 0.4,
                 ease: [0.16, 1, 0.3, 1],
               }}
+              drag={isActive ? 'x' : false}
+              dragConstraints={{ left: 0, right: 0 }}
+              dragElastic={0.2}
+              onDragEnd={isActive ? handleDragEnd : undefined}
               onClick={() => setActive(index)}
-              className="absolute w-[94%] sm:w-full max-w-sm sm:max-w-md min-h-[255px] sm:min-h-[290px] cursor-pointer select-none touch-pan-y"
+              className="absolute w-[94%] sm:w-full max-w-sm sm:max-w-md min-h-[215px] sm:min-h-[245px] cursor-pointer select-none touch-pan-y"
             >
               <ProjectCard project={project} onOpen={onOpenModal} />
             </motion.div>
@@ -99,7 +112,7 @@ export const ProjectStackedCarousel = ({
       </div>
 
       {/* Navigation Controls & Dot Indicators */}
-      <div className="flex items-center gap-4 sm:gap-6 mt-4 sm:mt-6 z-40">
+      <div className="flex items-center gap-4 sm:gap-6 mt-4 sm:mt-6 relative z-10">
         <button
           type="button"
           onClick={prevCard}

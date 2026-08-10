@@ -4,18 +4,12 @@ import { PageWrapper } from '@/components/layout/PageWrapper';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { TechCard } from '@/components/sections/TechCard';
 import { useTechStack } from '@/hooks/useTechStack';
-import type { TechCategory } from '@shared/types/tech';
-
-const CATEGORIES: { key: TechCategory; label: string }[] = [
-  { key: 'frontend', label: 'Frontend' },
-  { key: 'backend', label: 'Backend' },
-  { key: 'database', label: 'Database' },
-  { key: 'devops', label: 'DevOps' },
-  { key: 'tools', label: 'Tools' },
-];
+import { useContentStore } from '@/store/contentStore';
 
 const TechStack = () => {
   const { data: tech } = useTechStack();
+  const categories = useContentStore((s) => s.techCategories);
+
   return (
     <PageWrapper>
       <Seo
@@ -28,26 +22,29 @@ const TechStack = () => {
         description="A curated set of tools I reach for, organized by where they live in the stack."
       />
 
-      {CATEGORIES.map((cat, idx) => {
-        const items = tech.filter((t) => t.category === cat.key);
+      {categories.map((cat, idx) => {
+        const items = tech
+          .filter((t) => t.category.toLowerCase() === cat.toLowerCase())
+          .sort((a, b) => (b.is_featured ? 1 : 0) - (a.is_featured ? 1 : 0));
+
         if (items.length === 0) return null;
         return (
-          <section key={cat.key} className="mb-16">
+          <section key={cat} className="mb-16">
             <motion.h2
               initial={{ opacity: 1, y: 0 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: '-50px' }}
               transition={{ duration: 0.5, delay: idx * 0.05 }}
-              className="font-heading text-xs uppercase tracking-[0.2em] text-text-muted mb-6"
+              className="font-heading text-xs uppercase tracking-[0.2em] text-text-muted mb-6 capitalize"
             >
-              {cat.label}
+              {cat}
             </motion.h2>
             <motion.div
               initial="show"
               whileInView="show"
               viewport={{ once: true, margin: '-50px' }}
               variants={{ hidden: {}, show: { transition: { staggerChildren: 0.05 } } }}
-              className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4"
+              className="flex flex-wrap gap-2 sm:gap-3"
             >
               {items.map((t) => (
                 <motion.div

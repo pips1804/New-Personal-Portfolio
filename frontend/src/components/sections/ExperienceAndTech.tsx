@@ -14,7 +14,8 @@ export const ExperienceAndTech = () => {
   const { data: tech, isLoading: techLoading } = useTechStack();
   const safeExperiences = Array.isArray(experiences) ? experiences : [];
   const safeTech = Array.isArray(tech) ? tech : [];
-  const topTech = safeTech.slice(0, 8);
+  // Strictly display ONLY featured (starred) technologies on client side
+  const featuredTech = safeTech.filter((t) => Boolean(t.is_featured));
 
   return (
     <section id="experience" className="relative px-4 md:px-6 py-20 border-t border-glass-border">
@@ -62,28 +63,34 @@ export const ExperienceAndTech = () => {
                       className="absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full bg-text-primary ring-4 ring-bg-primary"
                     />
 
-                    <GlassCard className="p-4 sm:p-5 hairline-border space-y-3">
-                      <div className="flex items-center justify-between gap-2 flex-wrap">
-                        <h3 className="font-heading font-semibold text-base sm:text-lg text-text-primary">
+                    <GlassCard className="p-3.5 sm:p-5 hairline-border space-y-2 sm:space-y-3 overflow-hidden">
+                      <div className="flex items-start justify-between gap-2">
+                        <h3 className="font-heading font-semibold text-sm sm:text-lg text-text-primary leading-tight">
                           {exp.role}
                         </h3>
-                        {exp.is_current && <Badge variant="solid">Current</Badge>}
+                        {exp.is_current && <Badge variant="solid" className="shrink-0 text-[9px] sm:text-xs">Current</Badge>}
                       </div>
 
-                      <div className="flex items-center gap-2 text-text-secondary text-xs sm:text-sm">
-                        <span className="font-medium text-text-primary">{exp.company}</span>
-                        {exp.company_url && (
-                          <a
-                            href={exp.company_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label={`Open ${exp.company} website`}
-                            className="text-text-muted hover:text-text-primary transition-colors"
-                          >
-                            <FiExternalLink size={12} />
-                          </a>
+                      <div className="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-2 text-xs sm:text-sm text-text-secondary">
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <span className="font-medium text-text-primary break-words">{exp.company}</span>
+                          {exp.company_url && (
+                            <a
+                              href={exp.company_url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              aria-label={`Open ${exp.company} website`}
+                              className="text-text-muted hover:text-text-primary transition-colors shrink-0"
+                            >
+                              <FiExternalLink size={12} />
+                            </a>
+                          )}
+                        </div>
+                        {period && (
+                          <span className="mono-label text-[9px] sm:text-[10px] text-text-muted shrink-0">
+                            <span className="hidden sm:inline">· </span>{period}
+                          </span>
                         )}
-                        {period && <span className="mono-label text-[10px] text-text-muted">· {period}</span>}
                       </div>
 
                       {exp.description && (
@@ -134,7 +141,7 @@ export const ExperienceAndTech = () => {
               </Link>
             </div>
 
-            {techLoading && topTech.length === 0 ? (
+            {techLoading && featuredTech.length === 0 ? (
               <div className="flex justify-center py-8">
                 <Spinner size="lg" />
               </div>
@@ -147,9 +154,9 @@ export const ExperienceAndTech = () => {
                   hidden: {},
                   show: { transition: { staggerChildren: 0.04 } },
                 }}
-                className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-3"
+                className="flex flex-wrap gap-2 sm:gap-2.5"
               >
-                {topTech.map((t) => (
+                {featuredTech.map((t) => (
                   <motion.div
                     key={t.id}
                     variants={{

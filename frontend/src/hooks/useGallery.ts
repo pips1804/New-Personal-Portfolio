@@ -1,15 +1,28 @@
-import { useMemo } from 'react';
-import { useRemoteData } from './useRemoteData';
+import { useEffect } from 'react';
+import { useContentStore } from '@/store/contentStore';
 import { galleryService } from '@/services/galleryService';
-import { mockGallery } from '@/utils/mockData';
-import type { GalleryImage } from '@shared/types/gallery';
 
 export const useGallery = () => {
-  const fetcher = useMemo(() => () => galleryService.list(), []);
-  return useRemoteData<GalleryImage[]>({
-    fetcher,
-    fallback: mockGallery,
-    fallbackOnEmpty: true,
-    cacheKey: 'gallery:list',
-  });
+  const storeGallery = useContentStore((s) => s.gallery);
+  const setGallery = useContentStore((s) => s.setGallery);
+
+  useEffect(() => {
+    let cancelled = false;
+    galleryService
+      .list()
+      .then((data) => {
+        if (!cancelled && Array.isArray(data) && data.length > 0) {
+          setGallery(data);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [setGallery]);
+
+  return {
+    data: storeGallery,
+    isLoading: false,
+  };
 };

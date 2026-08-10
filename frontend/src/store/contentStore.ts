@@ -14,6 +14,7 @@ import {
 
 const TECH_STORAGE_KEY = 'portfolio_technologies_cache';
 const CAT_STORAGE_KEY = 'portfolio_tech_categories';
+const GALLERY_STORAGE_KEY = 'portfolio_gallery_cache';
 const DEFAULT_CATEGORIES = ['frontend', 'backend', 'database', 'devops', 'tools'];
 
 const deduplicateTechs = (techs: Technology[]): Technology[] => {
@@ -26,7 +27,6 @@ const deduplicateTechs = (techs: Technology[]): Technology[] => {
       nameMap.set(key, t);
     } else {
       const existing = nameMap.get(key)!;
-      // Merge properties cleanly: prefer valid UUID, preserve icon_url and is_featured
       const updated: Technology = {
         ...existing,
         id: isUuid(t.id) ? t.id : existing.id,
@@ -63,6 +63,31 @@ const saveTech = (techs: Technology[]) => {
     if (typeof window !== 'undefined') {
       const unique = deduplicateTechs(techs);
       localStorage.setItem(TECH_STORAGE_KEY, JSON.stringify(unique));
+    }
+  } catch {
+    // Fallback
+  }
+};
+
+const getStoredGallery = (): GalleryImage[] => {
+  try {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem(GALLERY_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    }
+  } catch {
+    // Fallback
+  }
+  return mockGallery;
+};
+
+const saveGallery = (gallery: GalleryImage[]) => {
+  try {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem(GALLERY_STORAGE_KEY, JSON.stringify(gallery));
     }
   } catch {
     // Fallback
@@ -131,7 +156,7 @@ export const useContentStore = create<ContentState>((set) => ({
   technologies: getStoredTech(),
   techCategories: getStoredCategories(),
   experiences: mockExperiences,
-  gallery: mockGallery,
+  gallery: getStoredGallery(),
   settings: mockSettings,
 
   setProjects: (projects) => set({ projects }),
@@ -225,16 +250,36 @@ export const useContentStore = create<ContentState>((set) => ({
   removeExperience: (id) =>
     set((s) => ({ experiences: s.experiences.filter((e) => e.id !== id) })),
 
-  setGallery: (gallery) => set({ gallery }),
-  addGalleryImage: (g) => set((s) => ({ gallery: [...s.gallery, g] })),
+  setGallery: (gallery) =>
+    set(() => {
+      const stored = getStoredGallery();
+      const map = new Map<string, GalleryImage>();
+      stored.forEach((g) => map.set(g.id, g));
+      gallery.forEach((g) => map.set(g.id, g));
+      const merged = Array.from(map.values());
+      saveGallery(merged);
+      return { gallery: merged };
+    }),
+  addGalleryImage: (g) =>
+    set((s) => {
+      const next = [...s.gallery, g];
+      saveGallery(next);
+      return { gallery: next };
+    }),
   upsertGalleryImage: (g) =>
-    set((s) => ({
-      gallery: s.gallery.some((x) => x.id === g.id)
+    set((s) => {
+      const next = s.gallery.some((x) => x.id === g.id)
         ? s.gallery.map((x) => (x.id === g.id ? g : x))
-        : [...s.gallery, g],
-    })),
+        : [...s.gallery, g];
+      saveGallery(next);
+      return { gallery: next };
+    }),
   removeGalleryImage: (id) =>
-    set((s) => ({ gallery: s.gallery.filter((g) => g.id !== id) })),
+    set((s) => {
+      const next = s.gallery.filter((g) => g.id !== id);
+      saveGallery(next);
+      return { gallery: next };
+    }),
 
   setSettings: (settings) => set({ settings }),
 }));

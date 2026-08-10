@@ -10,9 +10,19 @@ import {
 import { AdminLayout } from '@/components/admin/AdminLayout';
 import { GlassCard } from '@/components/ui/GlassCard';
 import { useContentStore } from '@/store/contentStore';
+import { useProjects } from '@/hooks/useProjects';
+import { useTechStack } from '@/hooks/useTechStack';
+import { useExperiences } from '@/hooks/useExperiences';
+import { useGallery } from '@/hooks/useGallery';
 import { formatMonthYear } from '@/utils/formatDate';
 
 const AdminDashboard = () => {
+  // Trigger background sync hooks so stats load immediately on first view
+  useProjects();
+  useTechStack();
+  useExperiences();
+  useGallery();
+
   const projects = useContentStore((s) => s.projects);
   const technologies = useContentStore((s) => s.technologies);
   const experiences = useContentStore((s) => s.experiences);

@@ -16,25 +16,53 @@ const TECH_STORAGE_KEY = 'portfolio_technologies_cache';
 const CAT_STORAGE_KEY = 'portfolio_tech_categories';
 const DEFAULT_CATEGORIES = ['frontend', 'backend', 'database', 'devops', 'tools'];
 
+const deduplicateTechs = (techs: Technology[]): Technology[] => {
+  const nameMap = new Map<string, Technology>();
+  const isUuid = (id?: string) => Boolean(id && /^[0-9a-f]{8}-/i.test(id));
+
+  techs.forEach((t) => {
+    const key = t.name.trim().toLowerCase();
+    if (!nameMap.has(key)) {
+      nameMap.set(key, t);
+    } else {
+      const existing = nameMap.get(key)!;
+      // Merge properties cleanly: prefer valid UUID, preserve icon_url and is_featured
+      const updated: Technology = {
+        ...existing,
+        id: isUuid(t.id) ? t.id : existing.id,
+        category: t.category || existing.category,
+        icon_url: t.icon_url || existing.icon_url,
+        is_featured: Boolean(existing.is_featured || t.is_featured),
+        order_index: existing.order_index ?? t.order_index,
+      };
+      nameMap.set(key, updated);
+    }
+  });
+  return Array.from(nameMap.values());
+};
+
 const getStoredTech = (): Technology[] => {
   try {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem(TECH_STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return deduplicateTechs(parsed);
+        }
       }
     }
   } catch {
     // Fallback
   }
-  return mockTech;
+  return deduplicateTechs(mockTech);
 };
 
 const saveTech = (techs: Technology[]) => {
   try {
     if (typeof window !== 'undefined') {
-      localStorage.setItem(TECH_STORAGE_KEY, JSON.stringify(techs));
+      const unique = deduplicateTechs(techs);
+      localStorage.setItem(TECH_STORAGE_KEY, JSON.stringify(unique));
     }
   } catch {
     // Fallback
@@ -121,14 +149,8 @@ export const useContentStore = create<ContentState>((set) => ({
 
   setTechnologies: (technologies) =>
     set((s) => {
-      // Merge backend items with local cache to avoid overwriting user edits
       const stored = getStoredTech();
-      const techMap = new Map<string, Technology>();
-      stored.forEach((t) => techMap.set(t.id, t));
-      technologies.forEach((t) => {
-        if (!techMap.has(t.id)) techMap.set(t.id, t);
-      });
-      const mergedTechs = Array.from(techMap.values());
+      const mergedTechs = deduplicateTechs([...stored, ...technologies]);
       const catSet = new Set([...s.techCategories, ...mergedTechs.map((t) => t.category.toLowerCase())]);
       const mergedCats = Array.from(catSet);
 
@@ -138,18 +160,15 @@ export const useContentStore = create<ContentState>((set) => ({
     }),
   upsertTechnology: (t) =>
     set((s) => {
-      const exists = s.technologies.find((x) => x.id === t.id);
+      const nextTechs = deduplicateTechs([...s.technologies.filter((x) => x.id !== t.id && x.name.toLowerCase() !== t.name.toLowerCase()), t]);
       const cat = t.category.toLowerCase();
       const updatedCats = s.techCategories.includes(cat) ? s.techCategories : [...s.techCategories, cat];
-      const updatedTechs = exists
-        ? s.technologies.map((x) => (x.id === t.id ? t : x))
-        : [...s.technologies, t];
 
-      saveTech(updatedTechs);
+      saveTech(nextTechs);
       saveCategories(updatedCats);
       return {
         techCategories: updatedCats,
-        technologies: updatedTechs,
+        technologies: nextTechs,
       };
     }),
   removeTechnology: (id) =>

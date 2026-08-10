@@ -31,7 +31,7 @@ export const ProjectStackedCarousel = ({
   return (
     <div className="relative w-full max-w-4xl mx-auto flex flex-col items-center py-4 sm:py-8 overflow-hidden px-2 sm:px-4">
       {/* 3D Stacked Cards Container */}
-      <div className="relative w-full max-w-md h-[340px] sm:h-[380px] flex items-center justify-center overflow-visible my-2 sm:my-4">
+      <div className="relative w-full max-w-md h-[310px] sm:h-[380px] flex items-center justify-center overflow-visible my-2 sm:my-4">
         {projects.map((project, index) => {
           let offset = index - active;
           if (offset < -Math.floor(projects.length / 2)) {
@@ -61,13 +61,13 @@ export const ProjectStackedCarousel = ({
             zIndex = 30;
             opacity = 1;
           } else if (offset < 0) {
-            x = isMobile ? -25 : -140;
+            x = isMobile ? -20 : -140;
             rotate = isMobile ? -3 : -6;
             scale = isMobile ? 0.92 : 0.88;
             zIndex = 20;
             opacity = isMobile ? 0.4 : 0.65;
           } else if (offset > 0) {
-            x = isMobile ? 25 : 140;
+            x = isMobile ? 20 : 140;
             rotate = isMobile ? 3 : 6;
             scale = isMobile ? 0.92 : 0.88;
             zIndex = 20;
@@ -90,7 +90,7 @@ export const ProjectStackedCarousel = ({
                 ease: [0.16, 1, 0.3, 1],
               }}
               onClick={() => setActive(index)}
-              className="absolute w-[92%] sm:w-full max-w-sm sm:max-w-md cursor-pointer select-none touch-pan-y"
+              className="absolute w-[94%] sm:w-full max-w-sm sm:max-w-md min-h-[255px] sm:min-h-[290px] cursor-pointer select-none touch-pan-y"
             >
               <ProjectCard project={project} onOpen={onOpenModal} />
             </motion.div>
